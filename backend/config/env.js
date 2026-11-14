@@ -55,7 +55,7 @@ const env = {
 
   // Rate limiting
   RATE_LIMIT_WINDOW_MS: parseIntEnv("RATE_LIMIT_WINDOW_MS", 15 * 60 * 1000), // 15 min
-  RATE_LIMIT_MAX:       parseIntEnv("RATE_LIMIT_MAX", 100),
+  RATE_LIMIT_MAX:       parseIntEnv("RATE_LIMIT_MAX", 300),
 
   // Stricter limit for inquiry submission endpoint
   INQUIRY_RATE_LIMIT_WINDOW_MS: parseIntEnv("INQUIRY_RATE_LIMIT_WINDOW_MS", 60 * 60 * 1000), // 1 hr

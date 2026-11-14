@@ -37,6 +37,10 @@ import { errorHandler } from "./middleware/errorHandler.js";
 // ── 1. App instance ───────────────────────────────────────────────────────────
 const app = express();
 
+// Trust the first upstream reverse proxy (Render load balancer / Cloudflare edge)
+// This ensures req.ip correctly resolves to the real visitor client IP from X-Forwarded-For
+app.set("trust proxy", 1);
+
 // ── 2. Security headers (Helmet) ──────────────────────────────────────────────
 app.use(
   helmet({
