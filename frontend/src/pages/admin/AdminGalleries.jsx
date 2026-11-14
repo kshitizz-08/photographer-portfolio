@@ -24,7 +24,9 @@ import {
   Search,
   Images,
   AlertCircle,
-  Link as LinkIcon
+  Link as LinkIcon,
+  ChevronDown,
+  ChevronUp
 } from "lucide-react";
 import SafeImage from "../../components/common/SafeImage";
 import ImageInputPreview from "../../components/admin/ImageInputPreview";
@@ -95,6 +97,7 @@ export default function AdminGalleries() {
   const [extraPhotoInput, setExtraPhotoInput] = useState({ src: "", alt: "", aspect: "portrait" });
   const [lrDiscoveredPhotos, setLrDiscoveredPhotos] = useState([]);
   const [isResolvingExtraLr, setIsResolvingExtraLr] = useState(false);
+  const [lrExtraExpanded, setLrExtraExpanded] = useState(false);
 
   const fetchGalleries = async () => {
     try {
@@ -140,6 +143,7 @@ export default function AdminGalleries() {
   const handleOpenNewModal = () => {
     setEditingGallery(null);
     setLrDiscoveredPhotos([]);
+    setLrExtraExpanded(false);
     setFormData({
       title: "",
       slug: "",
@@ -162,6 +166,7 @@ export default function AdminGalleries() {
   const handleOpenEditModal = (gallery) => {
     setEditingGallery(gallery);
     setLrDiscoveredPhotos([]);
+    setLrExtraExpanded(false);
     const existingImageIds = (gallery.images || []).map((img) =>
       typeof img === "object" ? img._id : img
     );
@@ -879,20 +884,21 @@ export default function AdminGalleries() {
                       Click any photo below to choose which photos to include in this gallery:
                     </p>
 
-                    <div className="max-h-48 overflow-y-auto p-1.5 rounded-lg bg-[#1a1a1a] border border-[#333333] grid grid-cols-4 sm:grid-cols-6 gap-2">
-                      {lrDiscoveredPhotos.map((photo) => {
+                    <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                      {(lrExtraExpanded ? lrDiscoveredPhotos : lrDiscoveredPhotos.slice(0, 6)).map((photo) => {
                         const isCover = photo.renditionUrl === formData.coverImageUrl;
                         const isSelected = formData.extraPhotos.some((p) => p.src === photo.renditionUrl);
                         return (
-                          <div
+                          <button
+                            type="button"
                             key={photo.index}
                             onClick={() => handleToggleLrPhotoInGallery(photo)}
-                            className={`relative aspect-square rounded-lg overflow-hidden cursor-pointer border-2 transition-all ${
+                            className={`relative aspect-square rounded-lg overflow-hidden border-2 transition-all group ${
                               isSelected
                                 ? "border-emerald-400 ring-2 ring-emerald-500/40 scale-[0.97]"
                                 : isCover
                                 ? "border-amber-400/80 opacity-80"
-                                : "border-[#333333] hover:border-orange-500/60 opacity-70 hover:opacity-100"
+                                : "border-[#333333] hover:border-orange-500/60 opacity-80 hover:opacity-100"
                             }`}
                             title={`Photo #${photo.index + 1}${
                               isCover
@@ -902,11 +908,19 @@ export default function AdminGalleries() {
                                 : " (Click to add to gallery)"
                             }`}
                           >
-                            <SafeImage
+                            <img
                               src={photo.renditionUrl}
                               alt={`Photo ${photo.index + 1}`}
+                              referrerPolicy="no-referrer"
                               className="w-full h-full object-cover"
+                              onError={(e) => {
+                                e.target.style.display = "none";
+                                e.target.nextSibling?.classList.remove("hidden");
+                              }}
                             />
+                            <div className="hidden absolute inset-0 bg-[#1a1a1a] flex items-center justify-center">
+                              <AlertCircle size={14} className="text-red-400/60" />
+                            </div>
 
                             {/* Selected Badge */}
                             {isSelected && (
@@ -926,10 +940,25 @@ export default function AdminGalleries() {
                             <div className="absolute bottom-0 inset-x-0 text-center text-[9px] text-white/90 bg-black/60 py-0.5 font-mono">
                               #{photo.index + 1}
                             </div>
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
+
+                    {/* Show all / Show less toggle button — matching Cover Image URL preview */}
+                    {lrDiscoveredPhotos.length > 6 && (
+                      <button
+                        type="button"
+                        onClick={() => setLrExtraExpanded(!lrExtraExpanded)}
+                        className="w-full text-[11px] text-orange-400/80 hover:text-orange-300 flex items-center justify-center gap-1 py-1.5 transition-colors border border-dashed border-orange-900/50 rounded mt-1"
+                      >
+                        {lrExtraExpanded ? (
+                          <><ChevronUp size={12} /> Show less</>
+                        ) : (
+                          <><ChevronDown size={12} /> Show all {lrDiscoveredPhotos.length} photos</>
+                        )}
+                      </button>
+                    )}
                   </div>
                 )}
 
