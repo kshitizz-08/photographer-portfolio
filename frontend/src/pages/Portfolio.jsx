@@ -155,7 +155,7 @@ export default function Portfolio() {
         </h1>
         <div className="w-12 h-px bg-[#C4A882] mb-8" />
         <p className="text-sm text-[#6b6b6b] max-w-lg leading-relaxed">
-          A selection of work across weddings, portraits, fashion, events, and travel.
+          A selection of work across weddings, engagements, portraits, events, and travel.
           Browse curated gallery collections or explore individual photographs below.
         </p>
       </section>

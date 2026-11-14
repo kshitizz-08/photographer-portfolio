@@ -23,6 +23,7 @@ import {
   adminLogout,
   getAdminMe,
 } from "../controllers/adminAuthController.js";
+import { resolveLightroomGallery } from "../controllers/lightroomController.js";
 import {
   getDashboardStats,
   // Portfolio
@@ -108,5 +109,8 @@ router.delete("/inquiries/:id", deleteAdminInquiry);
 // 6. Profile & Settings Management
 router.get("/profile", getAdminProfile);
 router.put("/profile", updateAdminProfile);
+
+// 7. Lightroom gallery resolver (admin-only, requires auth)
+router.post("/lightroom/resolve", resolveLightroomGallery);
 
 export default router;

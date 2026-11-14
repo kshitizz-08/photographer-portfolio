@@ -76,7 +76,7 @@ export const photoQueryValidators = [
   query("category")
     .optional()
     .trim()
-    .isIn(["Wedding", "Pre-Wedding", "Portrait", "Events", "Fashion", "Travel"])
+    .isIn(["Wedding", "Pre-Wedding", "Portrait", "Events", "Engagement", "Travel"])
     .withMessage("Invalid category value."),
 
   query("featured")

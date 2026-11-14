@@ -35,8 +35,10 @@ class ApiError extends Error {
 
     // User-facing friendly message
     if (this.isColdStart) {
-      this.friendlyMessage =
-        "The server is waking up from an idle period (Render free-tier cold start typically takes ~30–50 seconds). Please try again in a few moments.";
+      const isLocal = typeof window !== "undefined" && (window.location.hostname === "localhost" || API_BASE_URL.includes("localhost"));
+      this.friendlyMessage = isLocal && code === "NETWORK_ERROR"
+        ? "Cannot connect to the backend API server at " + API_BASE_URL + ". Please make sure your backend is running (`cd backend && npm run dev`)."
+        : "The server is waking up from an idle period (Render free-tier cold start typically takes ~30–50 seconds). Please try again in a few moments.";
     } else if (this.isDbError) {
       this.friendlyMessage =
         "Database is temporarily unavailable. Please verify the connection or try again shortly.";
@@ -46,71 +48,115 @@ class ApiError extends Error {
   }
 }
 
+// In-memory request deduplication and short TTL cache for read-only GET endpoints
+const apiCache = new Map();
+const inFlightRequests = new Map();
+const CACHE_TTL_MS = 60000; // 60 seconds
+
+export function clearApiCache() {
+  apiCache.clear();
+}
+
 async function request(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;
-  const timeoutMs = options.timeout ?? DEFAULT_TIMEOUT_MS;
+  const method = (options.method || "GET").toUpperCase();
+  const isGet = method === "GET";
+  const shouldCache = isGet && options.cache !== "no-store" && !endpoint.includes("/admin/stats");
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
-  // Allow caller to pass an existing abort signal
-  if (options.signal) {
-    options.signal.addEventListener("abort", () => controller.abort());
+  // Check cache for GET requests
+  if (shouldCache) {
+    const cached = apiCache.get(url);
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+      return cached.data;
+    }
+    // Return existing in-flight promise to deduplicate simultaneous requests
+    if (inFlightRequests.has(url)) {
+      return inFlightRequests.get(url);
+    }
   }
 
-  try {
-    const token = typeof window !== "undefined" ? sessionStorage.getItem("photographer_admin_token") : null;
-    const headers = {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers,
-    };
+  const fetchPromise = (async () => {
+    const timeoutMs = options.timeout ?? DEFAULT_TIMEOUT_MS;
 
-    const fetchOptions = {
-      credentials: "include",          // send HTTP-only cookies cross-origin
-      headers,
-      ...options,
-      signal: controller.signal,
-    };
-    delete fetchOptions.timeout;       // avoid leaking custom options to fetch
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-    const response = await fetch(url, fetchOptions);
-    clearTimeout(timeoutId);
-
-    const data = await response.json().catch(() => null);
-
-    if (!response.ok) {
-      const errorMessage =
-        data?.message ||
-        (response.status === 503
-          ? "Database is temporarily unavailable or connecting."
-          : response.status === 502 || response.status === 504
-          ? "Server gateway timeout. The backend may be spinning up."
-          : `Request failed with status ${response.status}`);
-
-      throw new ApiError(errorMessage, response.status, data?.code, data);
+    // Allow caller to pass an existing abort signal
+    if (options.signal) {
+      options.signal.addEventListener("abort", () => controller.abort());
     }
 
-    return data;
-  } catch (err) {
-    clearTimeout(timeoutId);
-    if (err instanceof ApiError) throw err;
+    try {
+      const token = typeof window !== "undefined" ? sessionStorage.getItem("photographer_admin_token") : null;
+      const headers = {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers,
+      };
 
-    if (err.name === "AbortError") {
+      const fetchOptions = {
+        credentials: "include",          // send HTTP-only cookies cross-origin
+        headers,
+        ...options,
+        signal: controller.signal,
+      };
+      delete fetchOptions.timeout;       // avoid leaking custom options to fetch
+
+      const response = await fetch(url, fetchOptions);
+      clearTimeout(timeoutId);
+
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const errorMessage =
+          data?.message ||
+          (response.status === 503
+            ? "Database is temporarily unavailable or connecting."
+            : response.status === 502 || response.status === 504
+            ? "Server gateway timeout. The backend may be spinning up."
+            : `Request failed with status ${response.status}`);
+
+        throw new ApiError(errorMessage, response.status, data?.code, data);
+      }
+
+      // If this was a mutation (POST, PUT, PATCH, DELETE), invalidate the GET cache
+      if (!isGet) {
+        clearApiCache();
+      } else if (shouldCache) {
+        apiCache.set(url, { timestamp: Date.now(), data });
+      }
+
+      return data;
+    } catch (err) {
+      clearTimeout(timeoutId);
+      if (err instanceof ApiError) throw err;
+
+      if (err.name === "AbortError") {
+        throw new ApiError(
+          "Request timed out while waiting for the server. The backend may still be starting up.",
+          504,
+          "TIMEOUT"
+        );
+      }
+
+      // Network errors (backend sleeping, network drop, or server unreachable)
       throw new ApiError(
-        "Request timed out while waiting for the server. The backend may still be starting up.",
-        504,
-        "TIMEOUT"
+        "Unable to reach the photography API server. It may be waking up from an idle period.",
+        0,
+        "NETWORK_ERROR"
       );
+    } finally {
+      if (shouldCache) {
+        inFlightRequests.delete(url);
+      }
     }
+  })();
 
-    // Network errors (backend sleeping, network drop, or server unreachable)
-    throw new ApiError(
-      "Unable to reach the photography API server. It may be waking up from an idle period.",
-      0,
-      "NETWORK_ERROR"
-    );
+  if (shouldCache) {
+    inFlightRequests.set(url, fetchPromise);
   }
+
+  return fetchPromise;
 }
 
 // ── Portfolio & Photos ───────────────────────────────────────────────────────
@@ -364,6 +410,24 @@ export async function updateAdminProfile(data) {
   return request("/admin/profile", {
     method: "PUT",
     body: JSON.stringify(data),
+  });
+}
+
+// ── Adobe Lightroom Gallery Resolver ─────────────────────────────────────────
+/**
+ * Resolves an adobe.ly or lightroom.adobe.com/shares/… URL via the backend
+ * proxy and returns a list of publicly accessible photo rendition URLs.
+ *
+ * @param {string} lightroomUrl - adobe.ly or lightroom.adobe.com/shares/… URL
+ * @returns {Promise<{ success: boolean, shareId: string, shareUrl: string,
+ *                     photos: Array<{index, renditionUrl, width, height}>,
+ *                     warning?: string, message?: string }>}
+ */
+export async function resolveLightroomGallery(lightroomUrl) {
+  return request("/admin/lightroom/resolve", {
+    method: "POST",
+    body: JSON.stringify({ url: lightroomUrl }),
+    timeout: 20000, // Adobe can be slow; allow up to 20 s
   });
 }
 

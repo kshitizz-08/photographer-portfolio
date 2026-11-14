@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState, useCallback } from "react";
 import PhotoCard from "./PhotoCard";
 import Lightbox from "./Lightbox";
 
@@ -37,20 +37,24 @@ export function PhotoGridSkeleton({
  * Props:
  *   photos       – array of photo objects (see sampleData.js for shape)
  *   showLightbox – boolean (default true); set false on Home page featured strip
- *   columns      – responsive column classes string (default below)
+ *   columns      – responsive column classes string
  */
 export default function PhotoGrid({
-  photos,
+  photos = [],
   showLightbox = true,
   columns = "columns-1 sm:columns-2 lg:columns-3",
 }) {
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
-  const openLightbox = (photo) => {
+  const openLightbox = useCallback((photo) => {
     if (!showLightbox) return;
     const idx = photos.findIndex((p) => (p.id || p._id) === (photo.id || photo._id));
     if (idx !== -1) setLightboxIndex(idx);
-  };
+  }, [showLightbox, photos]);
+
+  const closeLightbox = useCallback(() => {
+    setLightboxIndex(null);
+  }, []);
 
   return (
     <>
@@ -59,12 +63,17 @@ export default function PhotoGrid({
         {photos.map((photo, i) => {
           const aspectClass = ASPECT_MAP[photo.aspect] ?? "aspect-[3/4]";
           const key = photo.id || photo._id || `photo-${i}`;
+          // Eagerly load the top 3 items to optimize LCP; lazy-load everything below the fold
+          const isAboveFold = i < 3;
+
           return (
             <div key={key} className="break-inside-avoid mb-3">
               <PhotoCard
                 photo={photo}
                 onClick={openLightbox}
                 className={aspectClass}
+                loading={isAboveFold ? "eager" : "lazy"}
+                priority={isAboveFold}
               />
             </div>
           );
@@ -76,7 +85,7 @@ export default function PhotoGrid({
         <Lightbox
           photos={photos}
           initial={lightboxIndex}
-          onClose={() => setLightboxIndex(null)}
+          onClose={closeLightbox}
         />
       )}
     </>

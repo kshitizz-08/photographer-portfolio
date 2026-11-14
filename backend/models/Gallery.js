@@ -59,7 +59,7 @@ const GallerySchema = new Schema(
       required: [true, "Category is required."],
       trim: true,
       enum: {
-        values: ["Wedding", "Pre-Wedding", "Portrait", "Events", "Fashion", "Travel"],
+        values: ["Wedding", "Pre-Wedding", "Portrait", "Events", "Engagement", "Travel"],
         message: "{VALUE} is not a valid category.",
       },
       index: true,

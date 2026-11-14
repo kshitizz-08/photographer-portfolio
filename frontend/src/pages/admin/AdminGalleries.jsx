@@ -28,17 +28,18 @@ import {
 } from "lucide-react";
 import SafeImage from "../../components/common/SafeImage";
 import ImageInputPreview from "../../components/admin/ImageInputPreview";
-import { validateImageUrl } from "../../utils/imageUrl";
+import { validateImageUrl, isLightroomShareUrl } from "../../utils/imageUrl";
 import {
   getAdminGalleries,
   createAdminGallery,
   updateAdminGallery,
   deleteAdminGallery,
   togglePublishGallery,
-  getAdminPortfolio
+  getAdminPortfolio,
+  resolveLightroomGallery,
 } from "../../services/api";
 
-const CATEGORIES = ["Wedding", "Pre-Wedding", "Portrait", "Events", "Fashion", "Travel"];
+const CATEGORIES = ["Wedding", "Pre-Wedding", "Portrait", "Events", "Engagement", "Travel"];
 
 // Helper: auto slugify
 function slugify(text) {
@@ -92,6 +93,8 @@ export default function AdminGalleries() {
 
   // Extra photo input state inside modal
   const [extraPhotoInput, setExtraPhotoInput] = useState({ src: "", alt: "", aspect: "portrait" });
+  const [lrDiscoveredPhotos, setLrDiscoveredPhotos] = useState([]);
+  const [isResolvingExtraLr, setIsResolvingExtraLr] = useState(false);
 
   const fetchGalleries = async () => {
     try {
@@ -136,6 +139,7 @@ export default function AdminGalleries() {
   // Open Create Modal
   const handleOpenNewModal = () => {
     setEditingGallery(null);
+    setLrDiscoveredPhotos([]);
     setFormData({
       title: "",
       slug: "",
@@ -157,6 +161,7 @@ export default function AdminGalleries() {
   // Open Edit Modal
   const handleOpenEditModal = (gallery) => {
     setEditingGallery(gallery);
+    setLrDiscoveredPhotos([]);
     const existingImageIds = (gallery.images || []).map((img) =>
       typeof img === "object" ? img._id : img
     );
@@ -201,10 +206,88 @@ export default function AdminGalleries() {
     });
   };
 
-  // Add extra direct image
-  const handleAddExtraPhoto = () => {
-    if (!extraPhotoInput.src.trim()) return;
-    const valResult = validateImageUrl(extraPhotoInput.src);
+  // Handle Lightroom photos discovered from Cover Image
+  const handleLightroomPhotosInGallery = (photos) => {
+    if (!photos || photos.length === 0) return;
+    setLrDiscoveredPhotos(photos);
+  };
+
+  // Toggle individual Lightroom photo in or out of extraPhotos (gives user complete choice)
+  const handleToggleLrPhotoInGallery = (photo) => {
+    const isAlreadyAdded = formData.extraPhotos.some((p) => p.src === photo.renditionUrl);
+
+    if (isAlreadyAdded) {
+      setFormData((prev) => ({
+        ...prev,
+        extraPhotos: prev.extraPhotos.filter((p) => p.src !== photo.renditionUrl),
+      }));
+    } else {
+      const newPhoto = {
+        src: photo.renditionUrl,
+        alt: `${formData.title || "Gallery"} photo #${photo.index + 1}`,
+        aspect: photo.width && photo.height ? (photo.width > photo.height ? "landscape" : "portrait") : "portrait",
+      };
+      setFormData((prev) => ({
+        ...prev,
+        extraPhotos: [...prev.extraPhotos, newPhoto],
+      }));
+    }
+  };
+
+  // Quick select helper: select top N photos
+  const handleSelectTopLrPhotos = (count = 3) => {
+    const candidates = lrDiscoveredPhotos.filter((p) => p.renditionUrl !== formData.coverImageUrl);
+    const toAdd = (candidates.length > 0 ? candidates : lrDiscoveredPhotos).slice(0, count);
+
+    const newItems = toAdd.map((photo) => ({
+      src: photo.renditionUrl,
+      alt: `${formData.title || "Gallery"} photo #${photo.index + 1}`,
+      aspect: photo.width && photo.height ? (photo.width > photo.height ? "landscape" : "portrait") : "portrait",
+    }));
+
+    setFormData((prev) => {
+      const existingUrls = new Set(prev.extraPhotos.map((p) => p.src));
+      const filtered = newItems.filter((p) => !existingUrls.has(p.src));
+      return {
+        ...prev,
+        extraPhotos: [...prev.extraPhotos, ...filtered],
+      };
+    });
+  };
+
+  // Clear all additional photos
+  const handleClearExtraPhotos = () => {
+    setFormData((prev) => ({
+      ...prev,
+      extraPhotos: [],
+    }));
+  };
+
+  // Add extra direct image or resolve Lightroom URL
+  const handleAddExtraPhoto = async () => {
+    const rawUrl = extraPhotoInput.src.trim();
+    if (!rawUrl) return;
+
+    if (isLightroomShareUrl(rawUrl)) {
+      setIsResolvingExtraLr(true);
+      try {
+        const res = await resolveLightroomGallery(rawUrl);
+        if (res.success && res.photos?.length > 0) {
+          setLrDiscoveredPhotos(res.photos);
+          showNotice(`Found ${res.photos.length} photos in Lightroom album. Click photos below to select them!`);
+          setExtraPhotoInput({ src: "", alt: "", aspect: "portrait" });
+        } else {
+          setModalError(res.message || "No photos could be loaded from this Lightroom album.");
+        }
+      } catch (err) {
+        setModalError(err.friendlyMessage || err.message || "Failed to load Lightroom album.");
+      } finally {
+        setIsResolvingExtraLr(false);
+      }
+      return;
+    }
+
+    const valResult = validateImageUrl(rawUrl);
     if (!valResult.valid) {
       setModalError(valResult.error || "Invalid image URL format.");
       return;
@@ -214,7 +297,7 @@ export default function AdminGalleries() {
       extraPhotos: [
         ...prev.extraPhotos,
         {
-          src: extraPhotoInput.src.trim(),
+          src: rawUrl,
           alt: extraPhotoInput.alt.trim() || formData.title,
           aspect: extraPhotoInput.aspect,
         },
@@ -645,6 +728,7 @@ export default function AdminGalleries() {
                 value={formData.coverImageUrl}
                 savedValue={editingGallery?.coverImage?.imageUrl || editingGallery?.coverImage?.src || ""}
                 onChange={(e) => setFormData({ ...formData, coverImageUrl: e.target.value })}
+                onLightroomPhotos={handleLightroomPhotosInGallery}
                 placeholder="https://... or Google Drive link"
               />
 
@@ -745,15 +829,115 @@ export default function AdminGalleries() {
                 </div>
               </div>
 
-              {/* ── EXTRA PHOTOS VIA IMAGE URL ───────────────────────── */}
+              {/* ── EXTRA PHOTOS VIA IMAGE URL & LIGHTROOM PICKER ──── */}
               <div className="pt-2 border-t border-[#222222]">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
-                  Add Additional Photos by Image URL ({formData.extraPhotos.length} added)
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882]">
+                    Add Additional Photos by Image URL ({formData.extraPhotos.length} added)
+                  </label>
+                  {formData.extraPhotos.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleClearExtraPhotos}
+                      className="text-[10px] text-[#888888] hover:text-red-400 transition-colors"
+                    >
+                      Clear all ({formData.extraPhotos.length})
+                    </button>
+                  )}
+                </div>
+
+                {/* Interactive Lightroom Photo Selection Grid if Lightroom photos are available */}
+                {lrDiscoveredPhotos.length > 0 && (
+                  <div className="mb-3 p-3 rounded-lg bg-[#141414] border border-orange-900/40 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5 text-orange-400 text-xs font-semibold">
+                        <Images size={14} />
+                        <span>Select Photos from Lightroom Album ({formData.extraPhotos.length} selected)</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectTopLrPhotos(3)}
+                          className="px-2 py-0.5 rounded bg-orange-950/60 hover:bg-orange-900/80 border border-orange-700/50 text-[10px] text-orange-300 font-medium transition-colors"
+                          title="Quickly select the first 3 photos"
+                        >
+                          + Select Top 3
+                        </button>
+                        {formData.extraPhotos.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={handleClearExtraPhotos}
+                            className="px-2 py-0.5 rounded bg-[#262626] hover:bg-[#333333] text-[10px] text-[#888888] hover:text-white transition-colors"
+                          >
+                            Deselect All
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <p className="text-[11px] text-[#888888]">
+                      Click any photo below to choose which photos to include in this gallery:
+                    </p>
+
+                    <div className="max-h-48 overflow-y-auto p-1.5 rounded-lg bg-[#1a1a1a] border border-[#333333] grid grid-cols-4 sm:grid-cols-6 gap-2">
+                      {lrDiscoveredPhotos.map((photo) => {
+                        const isCover = photo.renditionUrl === formData.coverImageUrl;
+                        const isSelected = formData.extraPhotos.some((p) => p.src === photo.renditionUrl);
+                        return (
+                          <div
+                            key={photo.index}
+                            onClick={() => handleToggleLrPhotoInGallery(photo)}
+                            className={`relative aspect-square rounded-lg overflow-hidden cursor-pointer border-2 transition-all ${
+                              isSelected
+                                ? "border-emerald-400 ring-2 ring-emerald-500/40 scale-[0.97]"
+                                : isCover
+                                ? "border-amber-400/80 opacity-80"
+                                : "border-[#333333] hover:border-orange-500/60 opacity-70 hover:opacity-100"
+                            }`}
+                            title={`Photo #${photo.index + 1}${
+                              isCover
+                                ? " (Cover Photo)"
+                                : isSelected
+                                ? " (Selected — click to remove)"
+                                : " (Click to add to gallery)"
+                            }`}
+                          >
+                            <SafeImage
+                              src={photo.renditionUrl}
+                              alt={`Photo ${photo.index + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+
+                            {/* Selected Badge */}
+                            {isSelected && (
+                              <div className="absolute top-1 right-1 p-0.5 rounded-full bg-emerald-400 text-black shadow">
+                                <Check size={10} strokeWidth={3} />
+                              </div>
+                            )}
+
+                            {/* Cover Badge */}
+                            {isCover && (
+                              <div className="absolute top-1 left-1 px-1 py-0.5 rounded bg-amber-500 text-black text-[8px] font-bold uppercase shadow">
+                                Cover
+                              </div>
+                            )}
+
+                            {/* Index */}
+                            <div className="absolute bottom-0 inset-x-0 text-center text-[9px] text-white/90 bg-black/60 py-0.5 font-mono">
+                              #{photo.index + 1}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Direct URL Input for Manual Adding */}
                 <div className="flex gap-2">
                   <input
                     type="url"
-                    placeholder="https://..."
+                    placeholder="https://... direct image, Google Drive, or adobe.ly link"
                     value={extraPhotoInput.src}
                     onChange={(e) => setExtraPhotoInput({ ...extraPhotoInput, src: e.target.value })}
                     className="flex-1 px-3 py-1.5 bg-[#1a1a1a] border border-[#333333] rounded-lg text-xs text-[#FAF9F7] outline-none"
@@ -761,29 +945,38 @@ export default function AdminGalleries() {
                   <button
                     type="button"
                     onClick={handleAddExtraPhoto}
-                    className="px-3 py-1.5 bg-[#333333] hover:bg-[#444444] text-xs text-[#FAF9F7] rounded-lg"
+                    disabled={isResolvingExtraLr}
+                    className="px-3 py-1.5 bg-[#333333] hover:bg-[#444444] disabled:opacity-50 text-xs text-[#FAF9F7] rounded-lg transition-colors flex items-center gap-1"
                   >
-                    + Add
+                    {isResolvingExtraLr ? "Loading…" : "+ Add"}
                   </button>
                 </div>
 
+                {/* Selected Additional Photos Preview */}
                 {formData.extraPhotos.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {formData.extraPhotos.map((p, idx) => (
-                      <div
-                        key={idx}
-                        className="relative w-12 h-12 rounded overflow-hidden border border-[#444] group"
-                      >
-                        <SafeImage src={p.src} alt="" className="w-full h-full object-cover" />
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveExtraPhoto(idx)}
-                          className="absolute inset-0 bg-red-600/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  <div className="mt-2.5">
+                    <span className="text-[10px] text-[#888888] block mb-1">
+                      Currently added additional photos ({formData.extraPhotos.length}):
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {formData.extraPhotos.map((p, idx) => (
+                        <div
+                          key={idx}
+                          className="relative w-14 h-14 rounded-lg overflow-hidden border border-[#444444] group bg-black"
+                          title={p.alt || `Photo ${idx + 1}`}
                         >
-                          <X size={12} />
-                        </button>
-                      </div>
-                    ))}
+                          <SafeImage src={p.src} alt="" className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveExtraPhoto(idx)}
+                            className="absolute inset-0 bg-red-600/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            title="Remove photo"
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>

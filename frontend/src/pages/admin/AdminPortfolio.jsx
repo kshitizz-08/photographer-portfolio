@@ -5,7 +5,7 @@
  * - Add photograph via image URL with live preview
  * - Edit photo metadata and category
  * - Delete photo with confirmation dialog
- * - Select categories (Wedding, Pre-Wedding, Portrait, Events, Fashion, Travel)
+ * - Select categories (Wedding, Pre-Wedding, Portrait, Events, Engagement, Travel)
  * - Toggle featured status (single-click)
  * - Toggle published status (single-click)
  * - Reorder photographs (Move Up / Move Down)
@@ -42,7 +42,7 @@ import {
   reorderAdminPhotos
 } from "../../services/api";
 
-const CATEGORIES = ["Wedding", "Pre-Wedding", "Portrait", "Events", "Fashion", "Travel"];
+const CATEGORIES = ["Wedding", "Pre-Wedding", "Portrait", "Events", "Engagement", "Travel"];
 const ASPECTS = ["portrait", "landscape", "square", "tall"];
 
 export default function AdminPortfolio() {
@@ -178,6 +178,41 @@ export default function AdminPortfolio() {
     } catch (err) {
       console.error("Save photo error:", err);
       setModalError(err.message || "Failed to save photograph.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Batch import all photos from a multi-photo Lightroom gallery into Portfolio
+  const handleImportAllLightroomPhotos = async (photos, albumName) => {
+    if (!photos || photos.length === 0) return;
+    const baseTitle = formData.title.trim() || albumName || "Gallery Photo";
+    setSaving(true);
+    setModalError(null);
+
+    try {
+      const limitedPhotos = (photos || []).slice(0, 4);
+      let importedCount = 0;
+      for (const p of limitedPhotos) {
+        await createAdminPhoto({
+          title: limitedPhotos.length > 1 ? `${baseTitle} #${p.index + 1}` : baseTitle,
+          imageUrl: p.renditionUrl,
+          category: formData.category,
+          aspect: formData.aspect,
+          location: formData.location,
+          year: formData.year,
+          altText: `${baseTitle} photo ${p.index + 1}`,
+          isPublished: true,
+          isFeatured: false,
+        });
+        importedCount++;
+      }
+      showNotice(`Successfully imported ${importedCount} photos from Lightroom!`);
+      setIsModalOpen(false);
+      fetchPhotos();
+    } catch (err) {
+      console.error("Batch import error:", err);
+      setModalError(`Batch import stopped after error: ${err.message}`);
     } finally {
       setSaving(false);
     }
@@ -558,6 +593,7 @@ export default function AdminPortfolio() {
                 value={formData.imageUrl}
                 savedValue={editingPhoto?.imageUrl || editingPhoto?.src || ""}
                 onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                onImportAllPhotos={!editingPhoto ? handleImportAllLightroomPhotos : null}
                 placeholder="https://... or Google Drive link"
               />
 

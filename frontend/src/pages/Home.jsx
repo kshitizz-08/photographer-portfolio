@@ -149,9 +149,9 @@ function Categories() {
       img: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&auto=format&fit=crop&q=80",
     },
     {
-      label: "Fashion",
-      sub: "Editorial & style",
-      img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&auto=format&fit=crop&q=80",
+      label: "Engagement",
+      sub: "A promise of forever",
+      img: "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=600&auto=format&fit=crop&q=80",
     },
     {
       label: "Travel",

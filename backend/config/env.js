@@ -7,7 +7,14 @@
  * runtime inside a request handler.
  */
 
-import "dotenv/config";
+import dotenv from "dotenv";
+import { fileURLToPath } from "url";
+import path from "path";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// Look for .env in backend directory, or fallback to default cwd
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
+dotenv.config();
 
 function requireEnv(name) {
   const value = process.env[name];

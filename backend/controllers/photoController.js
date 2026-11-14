@@ -9,6 +9,11 @@
  */
 
 import PortfolioImage from "../models/PortfolioImage.js";
+import { resolveLightroomToDirectUrl } from "./lightroomController.js";
+
+// Rate-limit auto-heal attempts to avoid unnecessary outbound network requests
+const autoHealAttempts = new Map();
+const AUTO_HEAL_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes
 
 // ── Helper: standard paginated query ─────────────────────────────────────────
 async function paginatedFind(filter, { page = 1, limit = 50, sort = { sortOrder: 1, createdAt: -1 } }) {
@@ -22,6 +27,26 @@ async function paginatedFind(filter, { page = 1, limit = 50, sort = { sortOrder:
       .limit(limit)
       .lean(),
   ]);
+
+  // Throttled auto-heal: heal unresolved Lightroom links without flooding outbound requests
+  const now = Date.now();
+  for (const p of photos) {
+    const u = p.imageUrl || p.src || "";
+    if (u.includes("adobe.ly") || (u.includes("lightroom.adobe.com") && u.includes("/shares/"))) {
+      const lastAttempt = autoHealAttempts.get(u) || 0;
+      if (now - lastAttempt > AUTO_HEAL_COOLDOWN_MS) {
+        autoHealAttempts.set(u, now);
+        resolveLightroomToDirectUrl(u)
+          .then(async (directUrl) => {
+            if (directUrl && directUrl !== u) {
+              await PortfolioImage.updateOne({ _id: p._id }, { $set: { imageUrl: directUrl } });
+              console.log(`[Auto-Heal] Successfully updated public photo "${p.title}" to direct Lightroom URL`);
+            }
+          })
+          .catch(() => {});
+      }
+    }
+  }
 
   // Normalize fields so clients receive both src and imageUrl, alt and altText, id and _id
   const normalized = photos.map((p) => ({

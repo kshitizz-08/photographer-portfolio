@@ -15,6 +15,7 @@ import Gallery from "../models/Gallery.js";
 import Service from "../models/Service.js";
 import Inquiry from "../models/Inquiry.js";
 import Photographer from "../models/Photographer.js";
+import { resolveLightroomToDirectUrl } from "./lightroomController.js";
 
 // Helper: safe slug generator
 export function slugify(text) {
@@ -153,6 +154,19 @@ export async function getAdminPhotos(req, res, next) {
       order: p.sortOrder ?? p.order,
     }));
 
+    // Auto-heal any photo records that still have an unresolved Lightroom webpage link
+    for (const p of photos) {
+      const u = p.imageUrl || p.src || "";
+      if (u.includes("adobe.ly") || (u.includes("lightroom.adobe.com") && u.includes("/shares/"))) {
+        resolveLightroomToDirectUrl(u).then(async (directUrl) => {
+          if (directUrl && directUrl !== u) {
+            await PortfolioImage.updateOne({ _id: p._id }, { $set: { imageUrl: directUrl } });
+            console.log(`[Auto-Heal] Successfully updated photo "${p.title}" to direct Lightroom URL`);
+          }
+        }).catch(() => {});
+      }
+    }
+
     res.json({
       success: true,
       photos: normalized,
@@ -203,10 +217,13 @@ export async function createAdminPhoto(req, res, next) {
       orderVal = highest ? (highest.sortOrder || 0) + 1 : 0;
     }
 
+    // Automatically resolve Lightroom share URLs (adobe.ly / lightroom.adobe.com/shares) to direct image URLs
+    const finalImageUrl = await resolveLightroomToDirectUrl(resolvedUrl);
+
     const photo = await PortfolioImage.create({
       title: title.trim(),
       description: description ? description.trim() : "",
-      imageUrl: resolvedUrl,
+      imageUrl: finalImageUrl,
       category,
       altText: resolvedAlt,
       isFeatured: Boolean(isFeatured),
@@ -249,7 +266,10 @@ export async function updateAdminPhoto(req, res, next) {
     const updateData = {};
     if (title !== undefined) updateData.title = title.trim();
     if (description !== undefined) updateData.description = description.trim();
-    if (imageUrl || src) updateData.imageUrl = (imageUrl || src).trim();
+    if (imageUrl || src) {
+      const trimmedUrl = (imageUrl || src).trim();
+      updateData.imageUrl = await resolveLightroomToDirectUrl(trimmedUrl);
+    }
     if (category !== undefined) updateData.category = category;
     if (altText || alt) updateData.altText = (altText || alt).trim();
     if (isFeatured !== undefined) updateData.isFeatured = Boolean(isFeatured);
@@ -442,6 +462,12 @@ export async function createAdminGallery(req, res, next) {
       ? await getUniqueSlug(Gallery, slug)
       : await getUniqueSlug(Gallery, title);
 
+    const rawCoverUrl = (coverImage.imageUrl || coverImage.src || "").trim();
+    const finalCoverUrl = await resolveLightroomToDirectUrl(rawCoverUrl);
+
+    // Safely allow user-selected extra photos (up to 50 items)
+    const limitedPhotos = Array.isArray(photos) ? photos.slice(0, 50) : [];
+
     const gallery = await Gallery.create({
       title: title.trim(),
       slug: resolvedSlug,
@@ -449,12 +475,12 @@ export async function createAdminGallery(req, res, next) {
       description: description ? description.trim() : "",
       category,
       coverImage: {
-        imageUrl: (coverImage.imageUrl || coverImage.src).trim(),
+        imageUrl: finalCoverUrl,
         altText: (coverImage.altText || coverImage.alt || title).trim(),
         aspect: coverImage.aspect || "portrait",
       },
       images: Array.isArray(images) ? images : [],
-      photos: Array.isArray(photos) ? photos : [],
+      photos: limitedPhotos,
       location: location ? location.trim() : "",
       year: year ? Number(year) : new Date().getFullYear(),
       isPublished: isPublished !== false,
@@ -501,11 +527,13 @@ export async function updateAdminGallery(req, res, next) {
     if (isPublished !== undefined) updateData.isPublished = Boolean(isPublished);
     if (sortOrder !== undefined) updateData.sortOrder = Number(sortOrder);
     if (images !== undefined) updateData.images = Array.isArray(images) ? images : [];
-    if (photos !== undefined) updateData.photos = Array.isArray(photos) ? photos : [];
+    if (photos !== undefined) updateData.photos = Array.isArray(photos) ? photos.slice(0, 50) : [];
 
     if (coverImage) {
+      const rawCoverUrl = (coverImage.imageUrl || coverImage.src || "").trim();
+      const finalCoverUrl = await resolveLightroomToDirectUrl(rawCoverUrl);
       updateData.coverImage = {
-        imageUrl: (coverImage.imageUrl || coverImage.src || "").trim(),
+        imageUrl: finalCoverUrl,
         altText: (coverImage.altText || coverImage.alt || title || "").trim(),
         aspect: coverImage.aspect || "portrait",
       };

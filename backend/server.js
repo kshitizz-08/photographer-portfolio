@@ -16,6 +16,12 @@ import express       from "express";
 import helmet        from "helmet";
 import cors          from "cors";
 import morgan        from "morgan";
+import dns           from "node:dns";
+
+// Optimize DNS lookup order on Windows / Node 18+ to eliminate 5s IPv6 timeout hangs
+try {
+  dns.setDefaultResultOrder("ipv4first");
+} catch {}
 
 import cookieParser from "cookie-parser";
 
@@ -68,8 +74,8 @@ app.use(
 );
 
 // ── 4. Request body parsing & cookies ──────────────────────────────────────────
-app.use(express.json({ limit: "10kb" }));      // reject oversized JSON payloads
-app.use(express.urlencoded({ extended: false, limit: "10kb" }));
+app.use(express.json({ limit: "5mb" }));      // allow reasonable JSON payloads including multi-photo gallery data
+app.use(express.urlencoded({ extended: true, limit: "5mb" }));
 app.use(cookieParser());                      // parse HTTP-only auth cookies
 
 // ── 5. HTTP request logging ───────────────────────────────────────────────────
@@ -131,7 +137,19 @@ async function start() {
 
   // Attempt database connection non-blocking so startup is never delayed.
   // Data routes are protected by checkDb middleware which cleanly returns 503 while connecting.
-  connectDB().catch((err) => {
+  connectDB().then(async () => {
+    try {
+      const { default: PortfolioImage } = await import("./models/PortfolioImage.js");
+      const { default: Gallery } = await import("./models/Gallery.js");
+      const imgRes = await PortfolioImage.updateMany({ category: "Fashion" }, { $set: { category: "Engagement" } });
+      const galRes = await Gallery.updateMany({ category: "Fashion" }, { $set: { category: "Engagement" } });
+      if (imgRes.modifiedCount > 0 || galRes.modifiedCount > 0) {
+        console.log(`[Migration] Migrated ${imgRes.modifiedCount} photos and ${galRes.modifiedCount} galleries from "Fashion" to "Engagement".`);
+      }
+    } catch (migErr) {
+      console.warn(`[Migration] Category check non-fatal:`, migErr.message);
+    }
+  }).catch((err) => {
     console.error(`[server] MongoDB initial connection error: ${err.message}`);
   });
 

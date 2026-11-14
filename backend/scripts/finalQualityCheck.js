@@ -83,8 +83,8 @@ async function main() {
   const allPortraits = portraitFilter.data?.photos?.every(p => p.category === "Portrait");
   assert(allPortraits !== false, "All returned photos in filter match category 'Portrait'");
 
-  const fashionFilter = await testJson(`${BASE_URL}/portfolio?category=Fashion`);
-  assert(fashionFilter.status === 200, "Category filter 'Fashion' returns 200");
+  const engagementFilter = await testJson(`${BASE_URL}/portfolio?category=Engagement`);
+  assert(engagementFilter.status === 200, "Category filter 'Engagement' returns 200");
 
   // ── 3. Visitor opens a shared gallery URL directly ─────────────────────────
   console.log("\n── WORKFLOW 3: Visitor opens shared gallery directly ────────");

@@ -8,10 +8,43 @@
  * - Bypasses slow 302 redirects for Google Drive images by targeting direct lh3 endpoints.
  * - Preserves arbitrary external direct URLs without invalid query manipulation.
  * - Caches resolved URLs to avoid repeated URL parsing and regex operations.
+ * - Detects Adobe Lightroom shared gallery URLs (adobe.ly / lightroom.adobe.com/shares)
+ *   and flags them for special gallery-import handling rather than direct <img> embedding.
  */
 
 // In-memory cache for resolved URLs to avoid repeated string & regex operations
 const resolvedUrlCache = new Map();
+
+// ── Adobe Lightroom URL Detection ─────────────────────────────────────────────
+
+/**
+ * Returns true if the given URL is an Adobe Lightroom shared gallery link.
+ * Covers:
+ *   - https://adobe.ly/<code>          (short share links)
+ *   - https://lightroom.adobe.com/shares/<shareId>
+ *
+ * These URLs point to a web gallery SPA, NOT a direct image, and must be
+ * handled via the backend /api/admin/lightroom/resolve endpoint.
+ *
+ * @param {string} url
+ * @returns {boolean}
+ */
+export function isLightroomShareUrl(url) {
+  if (!url || typeof url !== "string") return false;
+  try {
+    const parsed = new URL(url.trim());
+    const host = parsed.hostname.toLowerCase();
+    if (host === "adobe.ly") return true;
+    if (
+      host === "lightroom.adobe.com" &&
+      parsed.pathname.startsWith("/shares/")
+    )
+      return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Validates whether a given string is a safe, syntactically valid HTTP/HTTPS URL.
@@ -74,6 +107,11 @@ export function validateImageUrl(url) {
 
   const hostname = parsed.hostname.toLowerCase();
   const pathname = parsed.pathname;
+
+  // Adobe Lightroom shared gallery links — valid input, handled specially by admin UI
+  if (isLightroomShareUrl(trimmed)) {
+    return { valid: true, isLightroomGallery: true };
+  }
 
   // Imgur albums / galleries
   if (
@@ -226,6 +264,14 @@ export function resolveImageUrl(rawUrl, { width, quality = 80 } = {}) {
   }
 
   const hostname = parsed.hostname.toLowerCase();
+
+  // 0. Adobe Lightroom share URLs — these are web gallery pages, not direct images.
+  //    Return empty string so they are never placed in an <img src>.
+  //    The admin UI handles these via the backend resolver endpoint instead.
+  if (isLightroomShareUrl(trimmed)) {
+    resolvedUrlCache.set(cacheKey, "");
+    return "";
+  }
 
   // 1. Google Drive / Google UserContent
   // Resolves directly to lh3.googleusercontent.com to eliminate the 302 redirect hop,

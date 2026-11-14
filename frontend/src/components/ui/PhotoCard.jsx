@@ -1,26 +1,40 @@
+import React, { memo } from "react";
 import SafeImage from "../common/SafeImage";
 
 /**
  * PhotoCard — single photo tile with a subtle hover overlay.
+ * Memoized to prevent unnecessary re-renders during filter switches or lightbox toggles.
  *
  * Props:
  *   photo     – { id, src, alt, category, location?, year?, aspect? }
  *   onClick   – called with photo object when the tile is activated
  *   className – additional classes for the outer container
+ *   loading   – "eager" | "lazy" (defaults to "lazy")
+ *   priority  – boolean (defaults to false; top items get high fetchpriority)
  */
-export default function PhotoCard({ photo, onClick, className = "" }) {
+function PhotoCard({
+  photo,
+  onClick,
+  className = "",
+  loading = "lazy",
+  priority = false,
+}) {
+  const imageUrl = photo.src || photo.imageUrl;
+  const imageAlt = photo.alt || photo.altText || photo.title || "Photograph";
+
   return (
     <button
       type="button"
       onClick={() => onClick(photo)}
       className={`group relative block overflow-hidden bg-[#E8E5DF] w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C4A882] focus-visible:ring-offset-2 ${className}`}
-      aria-label={`Open photo: ${photo.alt}`}
+      aria-label={`Open photo: ${imageAlt}`}
     >
       {/* Photo */}
       <SafeImage
-        src={photo.src || photo.imageUrl}
-        alt={photo.alt || photo.altText || photo.title}
-        loading="eager"
+        src={imageUrl}
+        alt={imageAlt}
+        loading={loading}
+        fetchPriority={priority ? "high" : "auto"}
         decoding="async"
         targetWidth={800}
         widths={[400, 800, 1200]}
@@ -38,9 +52,11 @@ export default function PhotoCard({ photo, onClick, className = "" }) {
           {photo.location && ` · ${photo.location}`}
         </p>
         <p className="text-sm text-white font-serif leading-snug line-clamp-2">
-          {photo.alt}
+          {imageAlt}
         </p>
       </div>
     </button>
   );
 }
+
+export default memo(PhotoCard);
