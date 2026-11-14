@@ -197,20 +197,6 @@ export default function Portfolio() {
             );
           })}
         </div>
-
-        {!loadingPhotos && !photoError && (
-          <p className="mt-4 text-xs text-[#aaa] tracking-wide">
-            Showing{" "}
-            <span className="text-[#6b6b6b] font-medium">{photos.length}</span>{" "}
-            {photos.length === 1 ? "photograph" : "photographs"}
-            {activeCategory !== "All" && (
-              <>
-                {" "}in{" "}
-                <span className="text-[#6b6b6b] font-medium">{activeCategory}</span>
-              </>
-            )}
-          </p>
-        )}
       </section>
 
       {/* ── Gallery collections cards ── */}
@@ -232,16 +218,28 @@ export default function Portfolio() {
         />
       ) : (
         <>
-          {/* Divider between galleries and photo grid */}
-          {photos.length > 0 && galleries.length > 0 && (
-            <div className="max-w-7xl mx-auto px-6 mb-12">
-              <div className="flex items-center gap-4">
-                <div className="flex-1 h-px bg-[#E0DDD8]" />
-                <p className="text-xs tracking-[0.3em] uppercase text-[#aaa]">All Photographs</p>
-                <div className="flex-1 h-px bg-[#E0DDD8]" />
+          {/* Section header for photographs with accurate count */}
+          <div className="max-w-7xl mx-auto px-6 mb-8">
+            <div className="flex items-end justify-between flex-wrap gap-4 pb-4 border-b border-[#E0DDD8]">
+              <div>
+                <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b] mb-1">
+                  {activeCategory === "All" ? "Individual Works" : `${activeCategory} Collection`}
+                </p>
+                <h2 className="font-serif text-2xl text-[#141414]">
+                  {activeCategory === "All" ? "All Photographs" : `${activeCategory} Photographs`}
+                </h2>
               </div>
+              {!loadingPhotos && !photoError && (
+                <p className="text-xs text-[#888888] tracking-wide">
+                  Showing <span className="text-[#141414] font-medium">{photos.length}</span>{" "}
+                  {photos.length === 1 ? "photograph" : "photographs"}
+                  {activeCategory !== "All" && (
+                    <> in <span className="text-[#141414] font-medium">{activeCategory}</span></>
+                  )}
+                </p>
+              )}
             </div>
-          )}
+          </div>
 
           {/* Photo grid or Empty State */}
           <section
