@@ -248,12 +248,12 @@ export default function AdminServices() {
   return (
     <div className="space-y-6">
       {/* ── Top Header ──────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#C4A882]/15">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--admin-border)]">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#FAF9F7]">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
             Services & Investment Packages
           </h1>
-          <p className="text-xs sm:text-sm text-[#999999] mt-0.5">
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
             Configure photography packages, deliverables, starting rates, and live availability.
           </p>
         </div>
@@ -270,24 +270,24 @@ export default function AdminServices() {
 
       {/* ── Alerts ──────────────────────────────────────────────────── */}
       {successNotice && (
-        <div className="p-3.5 rounded-lg bg-emerald-950/40 border border-emerald-800/50 text-emerald-300 text-xs flex items-center justify-between animate-fadeIn">
+        <div className="p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between animate-fadeIn">
           <div className="flex items-center gap-2">
             <Check size={16} />
             <span>{successNotice}</span>
           </div>
-          <button onClick={() => setSuccessNotice(null)} className="text-emerald-400 hover:text-white">
+          <button onClick={() => setSuccessNotice(null)} className="text-emerald-600 dark:text-emerald-400 hover:opacity-75">
             <X size={14} />
           </button>
         </div>
       )}
 
       {error && (
-        <div className="p-3.5 rounded-lg bg-red-950/40 border border-red-800/50 text-red-300 text-xs flex items-center justify-between">
+        <div className="p-3.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/50 text-red-700 dark:text-red-300 text-xs flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertCircle size={16} />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError(null)} className="text-red-400 hover:text-white">
+          <button onClick={() => setError(null)} className="text-red-600 dark:text-red-400 hover:opacity-75">
             <X size={14} />
           </button>
         </div>
@@ -295,14 +295,14 @@ export default function AdminServices() {
 
       {/* ── Services Grid ───────────────────────────────────────────── */}
       {loading ? (
-        <div className="py-20 text-center text-sm text-[#666666]">
+        <div className="py-20 text-center text-sm text-[var(--text-faint)]">
           Loading services from MongoDB…
         </div>
       ) : services.length === 0 ? (
-        <div className="py-20 text-center rounded-xl bg-[#141414] border border-[#C4A882]/15">
-          <Sparkles size={32} className="mx-auto text-[#666666] mb-3" />
-          <h3 className="font-serif text-base font-bold text-[#FAF9F7]">No services defined</h3>
-          <p className="text-xs text-[#888888] mt-1 max-w-sm mx-auto">
+        <div className="py-20 text-center rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)]">
+          <Sparkles size={32} className="mx-auto text-[var(--text-faint)] mb-3" />
+          <h3 className="font-serif text-base font-bold text-[var(--text-primary)]">No services defined</h3>
+          <p className="text-xs text-[var(--text-subtle)] mt-1 max-w-sm mx-auto">
             Create your photography packages to showcase your offerings to prospective clients.
           </p>
           <button
@@ -324,12 +324,12 @@ export default function AdminServices() {
             return (
               <div
                 key={service._id}
-                className="rounded-xl bg-[#141414] border border-[#C4A882]/15 hover:border-[#C4A882]/40 transition-all flex flex-col justify-between overflow-hidden group shadow-lg"
+                className="rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)] hover:border-[#C4A882]/50 transition-all flex flex-col justify-between overflow-hidden group shadow-sm"
               >
                 <div>
                   {/* Top Cover Image or Banner */}
                   {service.coverImage?.imageUrl || service.coverImage?.src ? (
-                    <div className="relative h-40 bg-[#1a1a1a] overflow-hidden">
+                    <div className="relative h-40 bg-[var(--bg-card)] overflow-hidden">
                       <SafeImage
                         src={service.coverImage?.imageUrl || service.coverImage?.src}
                         alt={service.coverImage?.altText || service.name}
@@ -343,7 +343,7 @@ export default function AdminServices() {
                           className={`p-1.5 rounded-full backdrop-blur-md transition-colors ${
                             isPub
                               ? "bg-emerald-500/90 text-[#0A0A0A]"
-                              : "bg-black/60 text-[#888888] hover:text-emerald-400"
+                              : "bg-black/60 text-white/75 hover:text-emerald-400"
                           }`}
                         >
                           {isPub ? <Eye size={13} /> : <EyeOff size={13} />}
@@ -352,7 +352,7 @@ export default function AdminServices() {
                     </div>
                   ) : (
                     <div className="p-4 pb-0 flex items-center justify-between">
-                      <span className="text-[10px] uppercase tracking-wider text-[#C4A882] font-semibold">
+                      <span className="text-[10px] uppercase tracking-wider text-[var(--accent-text)] font-semibold">
                         Investment Package
                       </span>
                       <button
@@ -360,8 +360,8 @@ export default function AdminServices() {
                         title={isPub ? "Published (click to unpublish)" : "Draft (click to publish)"}
                         className={`p-1.5 rounded-full transition-colors ${
                           isPub
-                            ? "bg-emerald-500/20 text-emerald-400"
-                            : "bg-[#222222] text-[#888888] hover:text-emerald-400"
+                            ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+                            : "bg-[var(--admin-surface-nested)] text-[var(--text-subtle)] hover:text-emerald-500"
                         }`}
                       >
                         {isPub ? <Eye size={13} /> : <EyeOff size={13} />}
@@ -372,27 +372,27 @@ export default function AdminServices() {
                   {/* Body Content */}
                   <div className="p-5 space-y-3">
                     <div>
-                      <h3 className="font-serif text-lg font-bold text-[#FAF9F7]">
+                      <h3 className="font-serif text-lg font-bold text-[var(--text-primary)]">
                         {service.name}
                       </h3>
-                      <div className="text-sm font-semibold text-[#C4A882] mt-1">
+                      <div className="text-sm font-semibold text-[var(--accent-text)] mt-1">
                         Starting from {priceDisplay}
                       </div>
                     </div>
 
-                    <p className="text-xs text-[#888888] line-clamp-3">
+                    <p className="text-xs text-[var(--text-subtle)] line-clamp-3">
                       {service.description}
                     </p>
 
                     {/* Features list */}
                     {service.features && service.features.length > 0 && (
-                      <div className="pt-2 border-t border-[#222222] space-y-1.5">
-                        <span className="text-[10px] uppercase tracking-wider text-[#666666] font-semibold block">
+                      <div className="pt-2 border-t border-[var(--admin-border-subtle)] space-y-1.5">
+                        <span className="text-[10px] uppercase tracking-wider text-[var(--text-faint)] font-semibold block">
                           Included In Package:
                         </span>
                         <ul className="space-y-1">
                           {service.features.map((feat, idx) => (
-                            <li key={idx} className="flex items-start gap-2 text-xs text-[#cccccc]">
+                            <li key={idx} className="flex items-start gap-2 text-xs text-[var(--text-secondary)]">
                               <Check size={12} className="text-[#C4A882] mt-0.5 shrink-0" />
                               <span>{feat}</span>
                             </li>
@@ -403,8 +403,8 @@ export default function AdminServices() {
 
                     {/* Deliverables summary */}
                     {service.deliverables && (
-                      <div className="p-2.5 rounded bg-[#1a1a1a] border border-[#262626] text-[11px] text-[#999999]">
-                        <span className="font-semibold text-[#FAF9F7] block mb-0.5">Deliverables:</span>
+                      <div className="p-2.5 rounded bg-[var(--admin-surface-nested)] border border-[var(--admin-border-subtle)] text-[11px] text-[var(--text-muted)]">
+                        <span className="font-semibold text-[var(--text-primary)] block mb-0.5">Deliverables:</span>
                         {service.deliverables}
                       </div>
                     )}
@@ -412,22 +412,22 @@ export default function AdminServices() {
                 </div>
 
                 {/* Footer Controls */}
-                <div className="p-4 pt-3 border-t border-[#222222] flex items-center justify-between bg-[#0e0e0e]">
-                  <span className={`text-[10px] uppercase tracking-wider font-semibold ${isPub ? "text-emerald-400" : "text-[#888888]"}`}>
+                <div className="p-4 pt-3 border-t border-[var(--admin-border-subtle)] flex items-center justify-between bg-[var(--admin-surface-footer)]">
+                  <span className={`text-[10px] uppercase tracking-wider font-semibold ${isPub ? "text-emerald-600 dark:text-emerald-400" : "text-[var(--text-subtle)]"}`}>
                     {isPub ? "● Live on Website" : "○ Draft / Hidden"}
                   </span>
 
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => handleOpenEditModal(service)}
-                      className="p-1.5 text-[#C4A882] hover:bg-[#C4A882]/10 rounded transition-colors"
+                      className="p-1.5 text-[var(--accent-text)] hover:bg-[#C4A882]/15 rounded transition-colors"
                       title="Edit Service"
                     >
                       <Edit2 size={14} />
                     </button>
                     <button
                       onClick={() => setServiceToDelete(service)}
-                      className="p-1.5 text-red-400 hover:bg-red-500/10 rounded transition-colors"
+                      className="p-1.5 text-red-600 dark:text-red-400 hover:bg-red-500/10 rounded transition-colors"
                       title="Delete Service"
                     >
                       <Trash2 size={14} />
@@ -442,24 +442,24 @@ export default function AdminServices() {
 
       {/* ── Add / Edit Modal ────────────────────────────────────────── */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
-          <div className="w-full max-w-xl bg-[#141414] border border-[#C4A882]/30 rounded-xl shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm overflow-y-auto">
+          <div className="w-full max-w-xl bg-[var(--admin-surface)] border border-[#C4A882]/35 rounded-xl shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-5 right-5 text-[#888888] hover:text-[#FAF9F7]"
+              className="absolute top-5 right-5 text-[var(--text-subtle)] hover:text-[var(--text-primary)]"
             >
               <X size={20} />
             </button>
 
-            <h2 className="font-serif text-xl font-bold text-[#FAF9F7] mb-1">
+            <h2 className="font-serif text-xl font-bold text-[var(--text-primary)] mb-1">
               {editingService ? "Edit Service Package" : "Add Service Package"}
             </h2>
-            <p className="text-xs text-[#888888] mb-5">
+            <p className="text-xs text-[var(--text-subtle)] mb-5">
               Define deliverables, features, and rates for your photography offerings.
             </p>
 
             {modalError && (
-              <div className="p-3 mb-4 rounded-lg bg-red-950/40 border border-red-800/50 text-red-300 text-xs">
+              <div className="p-3 mb-4 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/50 text-red-700 dark:text-red-300 text-xs">
                 {modalError}
               </div>
             )}
@@ -468,7 +468,7 @@ export default function AdminServices() {
               {/* Name & Slug */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                     Package Name *
                   </label>
                   <input
@@ -484,12 +484,12 @@ export default function AdminServices() {
                         slug: !editingService ? slugify(name) : formData.slug,
                       });
                     }}
-                    className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                    className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                     Slug *
                   </label>
                   <input
@@ -498,28 +498,28 @@ export default function AdminServices() {
                     placeholder="wedding-full-day"
                     value={formData.slug}
                     onChange={(e) => setFormData({ ...formData, slug: slugify(e.target.value) })}
-                    className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#C4A882] font-mono outline-none"
+                    className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--accent-text)] font-mono outline-none"
                   />
                 </div>
               </div>
 
               {/* Price (INR) */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                   Price (INR ₹)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#888888] text-xs">₹</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-xs">₹</span>
                   <input
                     type="number"
                     min="0"
                     placeholder="e.g. 35000"
                     value={formData.startingPrice}
                     onChange={(e) => setFormData({ ...formData, startingPrice: e.target.value })}
-                    className="w-full pl-7 pr-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                    className="w-full pl-7 pr-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                   />
                 </div>
-                <p className="text-[10px] text-[#666666] mt-1">Enter the numeric amount in Indian Rupees. Leave blank to show "Contact for pricing".</p>
+                <p className="text-[10px] text-[var(--text-faint)] mt-1">Enter the numeric amount in Indian Rupees. Leave blank to show "Contact for pricing".</p>
               </div>
 
               {/* Cover Image URL */}
@@ -536,7 +536,7 @@ export default function AdminServices() {
 
               {/* Description */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                   Description *
                 </label>
                 <textarea
@@ -545,13 +545,13 @@ export default function AdminServices() {
                   placeholder="Comprehensive description of what is included in this photography experience…"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                  className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                 />
               </div>
 
               {/* Deliverables */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                   Deliverables Summary
                 </label>
                 <input
@@ -559,20 +559,20 @@ export default function AdminServices() {
                   placeholder="e.g. 500+ edited images, 4-week delivery turnaround, online gallery"
                   value={formData.deliverables}
                   onChange={(e) => setFormData({ ...formData, deliverables: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                  className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                 />
               </div>
 
               {/* Feature Bullet Points */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[#C4A882]">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
                     Included Features (Bullet Points)
                   </label>
                   <button
                     type="button"
                     onClick={handleAddFeature}
-                    className="text-xs text-[#C4A882] hover:underline"
+                    className="text-xs text-[var(--accent-text)] hover:underline"
                   >
                     + Add Bullet
                   </button>
@@ -585,12 +585,12 @@ export default function AdminServices() {
                         placeholder="e.g. Up to 8 hours of continuous coverage"
                         value={feat}
                         onChange={(e) => handleFeatureChange(idx, e.target.value)}
-                        className="flex-1 px-3 py-1.5 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                        className="flex-1 px-3 py-1.5 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => handleRemoveFeature(idx)}
-                        className="p-1.5 text-[#888888] hover:text-red-400"
+                        className="p-1.5 text-[var(--text-subtle)] hover:text-red-500"
                       >
                         <X size={14} />
                       </button>
@@ -600,24 +600,24 @@ export default function AdminServices() {
               </div>
 
               {/* Publish Toggle */}
-              <div className="pt-2 border-t border-[#222222]">
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#FAF9F7]">
+              <div className="pt-2 border-t border-[var(--admin-border-subtle)]">
+                <label className="flex items-center gap-2 cursor-pointer text-xs text-[var(--text-primary)]">
                   <input
                     type="checkbox"
                     checked={formData.isPublished}
                     onChange={(e) => setFormData({ ...formData, isPublished: e.target.checked })}
-                    className="w-4 h-4 rounded bg-[#1a1a1a] border-[#333333] text-[#C4A882] focus:ring-0"
+                    className="w-4 h-4 rounded bg-[var(--admin-input)] border-[var(--border-input)] accent-[#C4A882]"
                   />
                   <span>Publish Package to Live Website</span>
                 </label>
               </div>
 
               {/* Actions */}
-              <div className="pt-4 border-t border-[#222222] flex items-center justify-end gap-3">
+              <div className="pt-4 border-t border-[var(--admin-border-subtle)] flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border border-[#333333] hover:border-[#666666] text-xs text-[#FAF9F7] rounded-md transition-colors"
+                  className="px-4 py-2 border border-[var(--border-input)] hover:border-[var(--text-muted)] text-xs text-[var(--text-primary)] rounded-md transition-colors"
                 >
                   Cancel
                 </button>
@@ -636,18 +636,18 @@ export default function AdminServices() {
 
       {/* ── Delete Confirmation Dialog ──────────────────────────────── */}
       {serviceToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-[#141414] border border-red-500/30 rounded-xl p-6 shadow-2xl">
-            <h3 className="font-serif text-lg font-bold text-[#FAF9F7] mb-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+          <div className="w-full max-w-md bg-[var(--admin-surface)] border border-red-300 dark:border-red-500/30 rounded-xl p-6 shadow-2xl">
+            <h3 className="font-serif text-lg font-bold text-[var(--text-primary)] mb-2">
               Delete Service Package?
             </h3>
-            <p className="text-xs text-[#888888] mb-4">
-              Are you sure you want to delete <strong className="text-[#FAF9F7]">"{serviceToDelete.name}"</strong>? This package will be permanently removed from MongoDB and no longer appear on your public services page.
+            <p className="text-xs text-[var(--text-subtle)] mb-4">
+              Are you sure you want to delete <strong className="text-[var(--text-primary)]">"{serviceToDelete.name}"</strong>? This package will be permanently removed from MongoDB and no longer appear on your public services page.
             </p>
             <div className="flex items-center justify-end gap-3">
               <button
                 onClick={() => setServiceToDelete(null)}
-                className="px-4 py-2 border border-[#333333] text-xs text-[#FAF9F7] rounded-md hover:bg-[#222222]"
+                className="px-4 py-2 border border-[var(--border-input)] text-xs text-[var(--text-primary)] rounded-md hover:bg-[var(--admin-hover)]"
               >
                 Cancel
               </button>

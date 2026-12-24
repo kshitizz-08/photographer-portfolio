@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-serif: "Playfair Display", Georgia, serif;
   --font-sans: "Inter", system-ui, sans-serif;
@@ -14,18 +16,106 @@
   --color-accent-dark: #a8895f;
 }
 
+/* ── Theme Tokens: White (light) & Black (dark) ─────────────────────────────── */
+:root {
+  color-scheme: light;
+  --bg-primary: #FAF9F7;
+  --bg-secondary: #F5F3EF;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #FDFCFB;
+  --bg-card: #E8E5DF;
+  --bg-input: #FFFFFF;
+  --bg-subtle: #F5F2EB;
+  --bg-skeleton: #EAE7E1;
+  --bg-skeleton-strong: #D6D2CA;
+  --bg-navbar: rgba(250, 249, 247, 0.95);
+  --bg-contrast: #141414;
+  --bg-contrast-hover: #1e1e1e;
+
+  --text-primary: #141414;
+  --text-secondary: #3a3a3a;
+  --text-muted: #6b6b6b;
+  --text-subtle: #777777;
+  --text-faint: #999999;
+  --text-on-contrast: #FAF9F7;
+
+  --border-color: #E0DDD8;
+  --border-subtle: #E8E4DC;
+  --border-input: #D6D2CA;
+  --border-strong: #141414;
+
+  --accent: #C4A882;
+  --accent-dark: #a8895f;
+  --accent-text: #8C6D46;
+
+  --admin-bg: #FAF9F7;
+  --admin-sidebar: rgba(255, 255, 255, 0.96);
+  --admin-surface: #FFFFFF;
+  --admin-surface-nested: #F5F3EF;
+  --admin-surface-footer: #F5F3EF;
+  --admin-input: #FFFFFF;
+  --admin-border: rgba(168, 137, 95, 0.25);
+  --admin-border-subtle: #E5E0D8;
+  --admin-hover: #EFECE6;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bg-primary: #0A0A0A;
+  --bg-secondary: #121212;
+  --bg-surface: #141414;
+  --bg-surface-alt: #161616;
+  --bg-card: #1A1A1A;
+  --bg-input: #1A1A1A;
+  --bg-subtle: #1A1A1A;
+  --bg-skeleton: #1E1E1E;
+  --bg-skeleton-strong: #2A2A2A;
+  --bg-navbar: rgba(10, 10, 10, 0.92);
+  --bg-contrast: #111111;
+  --bg-contrast-hover: #1A1A1A;
+
+  --text-primary: #FAF9F7;
+  --text-secondary: #D4D0C8;
+  --text-muted: #A3A098;
+  --text-subtle: #888888;
+  --text-faint: #666666;
+  --text-on-contrast: #FAF9F7;
+
+  --border-color: #262626;
+  --border-subtle: #1F1F1F;
+  --border-input: #333333;
+  --border-strong: #FAF9F7;
+
+  --accent: #C4A882;
+  --accent-dark: #a8895f;
+  --accent-text: #C4A882;
+
+  --admin-bg: #0A0A0A;
+  --admin-sidebar: rgba(17, 17, 17, 0.95);
+  --admin-surface: #141414;
+  --admin-surface-nested: #191919;
+  --admin-surface-footer: #0D0D0D;
+  --admin-input: #1A1A1A;
+  --admin-border: rgba(196, 168, 130, 0.18);
+  --admin-border-subtle: #222222;
+  --admin-hover: #1F1F1F;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--color-warm-white);
-  color: var(--color-ink);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.25s ease, color 0.25s ease;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -37,6 +127,12 @@ h1, h2, h3, h4 {
 img {
   display: block;
   max-width: 100%;
+}
+
+/* Native select options inherit theme colors cleanly */
+select option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
 }
 
 /* Utility helpers */

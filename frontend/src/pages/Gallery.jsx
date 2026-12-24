@@ -47,7 +47,7 @@ function CopyLinkButton() {
         ${
           copied
             ? "border-[#C4A882] text-[#C4A882]"
-            : "border-[#E0DDD8] text-[#6b6b6b] hover:border-[#141414] hover:text-[#141414]"
+            : "border-[var(--border-color)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
         }
       `}
     >
@@ -71,17 +71,17 @@ function RelatedGalleries({ currentSlug, currentCategory, allGalleries }) {
   if (combined.length === 0) return null;
 
   return (
-    <section className="border-t border-[#E0DDD8] pt-16 mt-16" aria-labelledby="related-heading">
+    <section className="border-t border-[var(--border-color)] pt-16 mt-16" aria-labelledby="related-heading">
       <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
         <div>
-          <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b] mb-2">More Stories</p>
-          <h2 id="related-heading" className="font-serif text-3xl text-[#141414]">
+          <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)] mb-2">More Stories</p>
+          <h2 id="related-heading" className="font-serif text-3xl text-[var(--text-primary)]">
             Other Galleries
           </h2>
         </div>
         <Link
           to="/portfolio"
-          className="flex items-center gap-2 text-xs tracking-widest uppercase text-[#6b6b6b] hover:text-[#141414] transition-colors border-b border-transparent hover:border-[#141414] pb-0.5"
+          className="flex items-center gap-2 text-xs tracking-widest uppercase text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors border-b border-transparent hover:border-[var(--border-strong)] pb-0.5"
         >
           View Portfolio <ArrowRight size={13} />
         </Link>
@@ -92,7 +92,7 @@ function RelatedGalleries({ currentSlug, currentCategory, allGalleries }) {
           <Link
             key={g.slug}
             to={`/gallery/${g.slug}`}
-            className="group block overflow-hidden bg-[#E8E5DF]"
+            className="group block overflow-hidden bg-[var(--bg-card)]"
             aria-label={`View gallery: ${g.title}`}
           >
             <div className="aspect-[4/3] overflow-hidden">
@@ -107,11 +107,11 @@ function RelatedGalleries({ currentSlug, currentCategory, allGalleries }) {
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
               />
             </div>
-            <div className="p-4 border-t border-[#E0DDD8]">
-              <h3 className="font-serif text-base text-[#141414] group-hover:text-[#C4A882] transition-colors truncate">
+            <div className="p-4 border-t border-[var(--border-color)]">
+              <h3 className="font-serif text-base text-[var(--text-primary)] group-hover:text-[#C4A882] transition-colors truncate">
                 {g.title}
               </h3>
-              <p className="text-[11px] text-[#6b6b6b] mt-0.5 truncate">{g.subtitle || g.category}</p>
+              <p className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate">{g.subtitle || g.category}</p>
             </div>
           </Link>
         ))}
@@ -125,50 +125,50 @@ function GalleryNotFound({ slug, allGalleries }) {
   return (
     <main className="pt-32 pb-28">
       <div className="max-w-7xl mx-auto px-6 flex flex-col items-center text-center gap-6 py-24">
-        <div className="w-16 h-16 border border-[#E0DDD8] flex items-center justify-center">
+        <div className="w-16 h-16 border border-[var(--border-color)] flex items-center justify-center">
           <Camera size={24} className="text-[#C4A882]" />
         </div>
         <div>
-          <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b] mb-3">404</p>
-          <h1 className="font-serif text-4xl md:text-5xl text-[#141414] mb-4">
+          <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)] mb-3">404</p>
+          <h1 className="font-serif text-4xl md:text-5xl text-[var(--text-primary)] mb-4">
             Gallery Not Found
           </h1>
-          <p className="text-[#6b6b6b] max-w-sm leading-relaxed">
-            No gallery exists at <code className="text-sm bg-[#F5F3EF] px-1.5 py-0.5">/gallery/{slug}</code>.
+          <p className="text-[var(--text-muted)] max-w-sm leading-relaxed">
+            No gallery exists at <code className="text-sm bg-[var(--bg-secondary)] px-1.5 py-0.5">/gallery/{slug}</code>.
             It may have been renamed or removed.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 mt-2">
           <Link
             to="/portfolio"
-            className="inline-flex items-center gap-2 bg-[#141414] text-[#FAF9F7] text-xs tracking-widest uppercase px-6 py-3 hover:bg-[#3a3a3a] transition-colors duration-200"
+            className="inline-flex items-center gap-2 bg-[var(--text-primary)] text-[var(--bg-primary)] text-xs tracking-widest uppercase px-6 py-3 hover:opacity-85 transition-opacity duration-200"
           >
             <ArrowLeft size={13} /> Browse Portfolio
           </Link>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 border border-[#E0DDD8] text-[#6b6b6b] text-xs tracking-widest uppercase px-6 py-3 hover:border-[#141414] hover:text-[#141414] transition-all duration-200"
+            className="inline-flex items-center gap-2 border border-[var(--border-color)] text-[var(--text-muted)] text-xs tracking-widest uppercase px-6 py-3 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-all duration-200"
           >
             Go Home
           </Link>
         </div>
 
         {allGalleries && allGalleries.length > 0 && (
-          <div className="w-full max-w-2xl mt-8 text-left border-t border-[#E0DDD8] pt-8">
-            <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b] mb-5">
+          <div className="w-full max-w-2xl mt-8 text-left border-t border-[var(--border-color)] pt-8">
+            <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)] mb-5">
               Available Galleries
             </p>
-            <ul className="flex flex-col divide-y divide-[#E0DDD8]">
+            <ul className="flex flex-col divide-y divide-[var(--border-color)]">
               {allGalleries.map((g) => (
                 <li key={g.slug}>
                   <Link
                     to={`/gallery/${g.slug}`}
                     className="flex items-center justify-between py-3 group"
                   >
-                    <span className="font-serif text-base text-[#141414] group-hover:text-[#C4A882] transition-colors">
+                    <span className="font-serif text-base text-[var(--text-primary)] group-hover:text-[#C4A882] transition-colors">
                       {g.title}
                     </span>
-                    <span className="text-xs text-[#6b6b6b]">
+                    <span className="text-xs text-[var(--text-muted)]">
                       {g.category} {g.year ? `· ${g.year}` : ""}
                     </span>
                   </Link>
@@ -263,6 +263,7 @@ export default function Gallery() {
             className="w-full h-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10" />
+          <div className="hidden dark:block absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/60 to-transparent" />
         </div>
 
         <div className="relative max-w-7xl mx-auto px-6 pb-14 w-full">
@@ -290,12 +291,12 @@ export default function Gallery() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
           <div className="lg:col-span-2">
             <div className="w-10 h-px bg-[#C4A882] mb-6" />
-            <p className="text-[#3a3a3a] text-base md:text-lg leading-relaxed font-light">
+            <p className="text-[var(--text-secondary)] text-base md:text-lg leading-relaxed font-light">
               {gallery.description}
             </p>
           </div>
 
-          <aside className="border border-[#E0DDD8] p-6 flex flex-col gap-5 text-xs text-[#6b6b6b]">
+          <aside className="border border-[var(--border-color)] p-6 flex flex-col gap-5 text-xs text-[var(--text-muted)]">
             {gallery.location && (
               <div className="flex items-center gap-3">
                 <MapPin size={14} className="text-[#C4A882] shrink-0" />
@@ -315,11 +316,11 @@ export default function Gallery() {
               </div>
             )}
 
-            <div className="pt-2 border-t border-[#E0DDD8] flex items-center justify-between gap-3">
+            <div className="pt-2 border-t border-[var(--border-color)] flex items-center justify-between gap-3">
               <CopyLinkButton />
               <Link
                 to={`/contact?ref=${gallery.slug}`}
-                className="bg-[#141414] text-[#FAF9F7] text-xs tracking-widest uppercase px-4 py-2.5 hover:bg-[#333] transition-colors text-center"
+                className="bg-[var(--text-primary)] text-[var(--bg-primary)] text-xs tracking-widest uppercase px-4 py-2.5 hover:opacity-85 transition-opacity text-center"
               >
                 Book Similar
               </Link>
@@ -333,7 +334,7 @@ export default function Gallery() {
         {gallery.photos && gallery.photos.length > 0 ? (
           <PhotoGrid photos={gallery.photos} />
         ) : (
-          <p className="text-center py-12 text-sm text-[#888]">No photographs in this collection yet.</p>
+          <p className="text-center py-12 text-sm text-[var(--text-subtle)]">No photographs in this collection yet.</p>
         )}
       </section>
 

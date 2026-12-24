@@ -14,7 +14,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-[#141414] text-[#FAF9F7] mt-32">
+    <footer className="bg-[#141414] dark:bg-[#0F0F0F] dark:border-t dark:border-[#262626] text-[#FAF9F7] mt-32 transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-6 pt-20 pb-10">
         {/* Top section */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-14 border-b border-white/10 pb-14">

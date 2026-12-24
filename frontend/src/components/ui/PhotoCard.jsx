@@ -26,7 +26,7 @@ function PhotoCard({
     <button
       type="button"
       onClick={() => onClick(photo)}
-      className={`group relative block overflow-hidden bg-[#E8E5DF] w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C4A882] focus-visible:ring-offset-2 ${className}`}
+      className={`group relative block overflow-hidden bg-[var(--bg-card)] w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C4A882] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] ${className}`}
       aria-label={`Open photo: ${imageAlt}`}
     >
       {/* Photo */}

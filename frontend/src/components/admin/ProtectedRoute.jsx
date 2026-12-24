@@ -19,14 +19,14 @@ export default function ProtectedRoute({ children }) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0a0a0a",
-          color: "#C4A882",
+          background: "var(--admin-bg, #FAF9F7)",
+          color: "var(--accent-text, #8C6D46)",
           fontFamily: "Inter, system-ui, sans-serif",
           fontSize: "1rem",
           letterSpacing: "0.05em",
         }}
       >
-        <span style={{ opacity: 0.6 }}>Verifying session…</span>
+        <span style={{ opacity: 0.7 }}>Verifying session…</span>
       </div>
     );
   }

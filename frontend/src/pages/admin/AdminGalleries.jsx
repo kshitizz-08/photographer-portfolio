@@ -130,10 +130,19 @@ export default function AdminGalleries() {
     setTimeout(() => setSuccessNotice(null), 4000);
   };
 
-  // Copy shareable link
-  const handleCopyLink = (slug) => {
+  // Copy shareable link with clipboard fallback
+  const handleCopyLink = async (slug) => {
     const fullUrl = `${window.location.origin}/gallery/${slug}`;
-    navigator.clipboard.writeText(fullUrl);
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+    } catch {
+      const input = document.createElement("input");
+      input.value = fullUrl;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      document.body.removeChild(input);
+    }
     setCopiedSlug(slug);
     showNotice(`Shareable link copied to clipboard: ${fullUrl}`);
     setTimeout(() => setCopiedSlug(null), 3000);
@@ -303,7 +312,7 @@ export default function AdminGalleries() {
         ...prev.extraPhotos,
         {
           src: rawUrl,
-          alt: extraPhotoInput.alt.trim() || formData.title,
+          alt: extraPhotoInput.alt.trim() || formData.title.trim() || "Gallery photograph",
           aspect: extraPhotoInput.aspect,
         },
       ],
@@ -336,6 +345,12 @@ export default function AdminGalleries() {
       return;
     }
 
+    const normalizedExtraPhotos = (formData.extraPhotos || []).map((p, idx) => ({
+      ...p,
+      alt: (p.alt || formData.title || `Gallery photograph ${idx + 1}`).trim(),
+      aspect: p.aspect || "portrait",
+    }));
+
     const payload = {
       title: formData.title.trim(),
       slug: formData.slug.trim() || slugify(formData.title),
@@ -347,10 +362,10 @@ export default function AdminGalleries() {
         altText: formData.coverAltText.trim() || formData.title.trim(),
       },
       location: formData.location.trim(),
-      year: Number(formData.year),
+      year: formData.year !== "" && formData.year !== null ? Number(formData.year) : "",
       isPublished: Boolean(formData.isPublished),
       images: formData.selectedImageIds,
-      photos: formData.extraPhotos,
+      photos: normalizedExtraPhotos,
     };
 
     setSaving(true);
@@ -420,12 +435,12 @@ export default function AdminGalleries() {
   return (
     <div className="space-y-6">
       {/* ── Top Header ──────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#C4A882]/15">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--admin-border)]">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#FAF9F7]">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
             Curated Galleries
           </h1>
-          <p className="text-xs sm:text-sm text-[#999999] mt-0.5">
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
             Organize themed collections, link portfolio photos, generate unique slugs, and share custom client links.
           </p>
         </div>
@@ -442,56 +457,56 @@ export default function AdminGalleries() {
 
       {/* ── Alerts ──────────────────────────────────────────────────── */}
       {successNotice && (
-        <div className="p-3.5 rounded-lg bg-emerald-950/40 border border-emerald-800/50 text-emerald-300 text-xs flex items-center justify-between animate-fadeIn">
+        <div className="p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between animate-fadeIn">
           <div className="flex items-center gap-2">
             <Check size={16} />
             <span>{successNotice}</span>
           </div>
-          <button onClick={() => setSuccessNotice(null)} className="text-emerald-400 hover:text-white">
+          <button onClick={() => setSuccessNotice(null)} className="text-emerald-600 dark:text-emerald-400 hover:opacity-75">
             <X size={14} />
           </button>
         </div>
       )}
 
       {error && (
-        <div className="p-3.5 rounded-lg bg-red-950/40 border border-red-800/50 text-red-300 text-xs flex items-center justify-between">
+        <div className="p-3.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/50 text-red-700 dark:text-red-300 text-xs flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertCircle size={16} />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError(null)} className="text-red-400 hover:text-white">
+          <button onClick={() => setError(null)} className="text-red-600 dark:text-red-400 hover:opacity-75">
             <X size={14} />
           </button>
         </div>
       )}
 
       {/* ── Search Bar ──────────────────────────────────────────────── */}
-      <div className="p-4 rounded-xl bg-[#141414] border border-[#C4A882]/15 flex items-center justify-between gap-4">
+      <div className="p-4 rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)] flex items-center justify-between gap-4 shadow-sm">
         <div className="relative flex-1 max-w-md">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#666666]" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
           <input
             type="text"
             placeholder="Search galleries by title, slug, or category…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] placeholder-[#666666] outline-none transition-colors"
+            className="w-full pl-9 pr-4 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder-[var(--text-faint)] outline-none transition-colors"
           />
         </div>
-        <div className="text-xs text-[#888888]">
-          Total Galleries: <span className="text-[#C4A882] font-bold">{galleries.length}</span>
+        <div className="text-xs text-[var(--text-subtle)]">
+          Total Galleries: <span className="text-[var(--accent-text)] font-bold">{galleries.length}</span>
         </div>
       </div>
 
       {/* ── Galleries Grid ──────────────────────────────────────────── */}
       {loading ? (
-        <div className="py-20 text-center text-sm text-[#666666]">
+        <div className="py-20 text-center text-sm text-[var(--text-faint)]">
           Loading galleries from MongoDB…
         </div>
       ) : filteredGalleries.length === 0 ? (
-        <div className="py-20 text-center rounded-xl bg-[#141414] border border-[#C4A882]/15">
-          <FolderOpen size={32} className="mx-auto text-[#666666] mb-3" />
-          <h3 className="font-serif text-base font-bold text-[#FAF9F7]">No galleries found</h3>
-          <p className="text-xs text-[#888888] mt-1 max-w-sm mx-auto">
+        <div className="py-20 text-center rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)]">
+          <FolderOpen size={32} className="mx-auto text-[var(--text-faint)] mb-3" />
+          <h3 className="font-serif text-base font-bold text-[var(--text-primary)]">No galleries found</h3>
+          <p className="text-xs text-[var(--text-subtle)] mt-1 max-w-sm mx-auto">
             Create your first curated shoot gallery with a unique shareable slug.
           </p>
           <button
@@ -511,10 +526,10 @@ export default function AdminGalleries() {
             return (
               <div
                 key={gallery._id}
-                className="rounded-xl bg-[#141414] border border-[#C4A882]/15 hover:border-[#C4A882]/40 transition-all flex flex-col overflow-hidden group shadow-lg"
+                className="rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)] hover:border-[#C4A882]/50 transition-all flex flex-col overflow-hidden group shadow-sm"
               >
                 {/* Cover Image & Badges */}
-                <div className="relative aspect-[16/10] bg-[#1a1a1a] overflow-hidden">
+                <div className="relative aspect-[16/10] bg-[var(--bg-card)] overflow-hidden">
                   <SafeImage
                     src={gallery.coverImage?.imageUrl || gallery.coverImage?.src}
                     alt={gallery.coverImage?.altText || gallery.title}
@@ -541,7 +556,7 @@ export default function AdminGalleries() {
                       className={`p-1.5 rounded-full backdrop-blur-md transition-colors ${
                         isPub
                           ? "bg-emerald-500/90 text-[#0A0A0A]"
-                          : "bg-black/60 text-[#888888] hover:text-emerald-400"
+                          : "bg-black/60 text-white/75 hover:text-emerald-400"
                       }`}
                     >
                       {isPub ? <Eye size={13} /> : <EyeOff size={13} />}
@@ -564,22 +579,22 @@ export default function AdminGalleries() {
                 {/* Card Body */}
                 <div className="p-4 flex-1 flex flex-col justify-between space-y-4">
                   {/* Slug & Link Sharing */}
-                  <div className="p-2.5 rounded-lg bg-[#1a1a1a] border border-[#262626] flex items-center justify-between gap-2">
-                    <div className="min-w-0 flex items-center gap-1.5 text-xs text-[#888888]">
-                      <LinkIcon size={12} className="text-[#C4A882] shrink-0" />
-                      <span className="font-mono text-[11px] text-[#C4A882] truncate">
+                  <div className="p-2.5 rounded-lg bg-[var(--admin-surface-nested)] border border-[var(--admin-border-subtle)] flex items-center justify-between gap-2">
+                    <div className="min-w-0 flex items-center gap-1.5 text-xs text-[var(--text-subtle)]">
+                      <LinkIcon size={12} className="text-[var(--accent-text)] shrink-0" />
+                      <span className="font-mono text-[11px] text-[var(--accent-text)] truncate">
                         /gallery/{gallery.slug}
                       </span>
                     </div>
                     <button
                       onClick={() => handleCopyLink(gallery.slug)}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#262626] hover:bg-[#333333] text-[11px] text-[#FAF9F7] shrink-0 transition-colors"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[var(--admin-surface)] border border-[var(--admin-border-subtle)] hover:bg-[var(--admin-hover)] text-[11px] text-[var(--text-primary)] shrink-0 transition-colors"
                       title="Copy public link"
                     >
                       {copiedSlug === gallery.slug ? (
                         <>
-                          <Check size={11} className="text-emerald-400" />
-                          <span className="text-emerald-400">Copied</span>
+                          <Check size={11} className="text-emerald-600 dark:text-emerald-400" />
+                          <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
                         </>
                       ) : (
                         <>
@@ -592,18 +607,18 @@ export default function AdminGalleries() {
 
                   {/* Description preview */}
                   {gallery.description && (
-                    <p className="text-xs text-[#888888] line-clamp-2">
+                    <p className="text-xs text-[var(--text-subtle)] line-clamp-2">
                       {gallery.description}
                     </p>
                   )}
 
                   {/* Footer Bar */}
-                  <div className="pt-3 border-t border-[#222222] flex items-center justify-between">
+                  <div className="pt-3 border-t border-[var(--admin-border-subtle)] flex items-center justify-between">
                     <a
                       href={`/gallery/${gallery.slug}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-[#888888] hover:text-[#C4A882] transition-colors"
+                      className="inline-flex items-center gap-1 text-xs text-[var(--text-subtle)] hover:text-[var(--accent-text)] transition-colors"
                     >
                       <ExternalLink size={12} />
                       Preview
@@ -612,14 +627,14 @@ export default function AdminGalleries() {
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => handleOpenEditModal(gallery)}
-                        className="p-1.5 text-[#C4A882] hover:bg-[#C4A882]/10 rounded transition-colors"
+                        className="p-1.5 text-[var(--accent-text)] hover:bg-[#C4A882]/15 rounded transition-colors"
                         title="Edit Gallery"
                       >
                         <Edit2 size={14} />
                       </button>
                       <button
                         onClick={() => setGalleryToDelete(gallery)}
-                        className="p-1.5 text-red-400 hover:bg-red-500/10 rounded transition-colors"
+                        className="p-1.5 text-red-600 dark:text-red-400 hover:bg-red-500/10 rounded transition-colors"
                         title="Delete Gallery"
                       >
                         <Trash2 size={14} />
@@ -635,24 +650,24 @@ export default function AdminGalleries() {
 
       {/* ── Create / Edit Modal ─────────────────────────────────────── */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
-          <div className="w-full max-w-2xl bg-[#141414] border border-[#C4A882]/30 rounded-xl shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm overflow-y-auto">
+          <div className="w-full max-w-2xl bg-[var(--admin-surface)] border border-[#C4A882]/35 rounded-xl shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-5 right-5 text-[#888888] hover:text-[#FAF9F7]"
+              className="absolute top-5 right-5 text-[var(--text-subtle)] hover:text-[var(--text-primary)]"
             >
               <X size={20} />
             </button>
 
-            <h2 className="font-serif text-xl font-bold text-[#FAF9F7] mb-1">
+            <h2 className="font-serif text-xl font-bold text-[var(--text-primary)] mb-1">
               {editingGallery ? "Edit Gallery Collection" : "Create New Gallery"}
             </h2>
-            <p className="text-xs text-[#888888] mb-5">
+            <p className="text-xs text-[var(--text-subtle)] mb-5">
               Curate a photography story with custom title, unique shareable slug, and linked portfolio shots.
             </p>
 
             {modalError && (
-              <div className="p-3 mb-4 rounded-lg bg-red-950/40 border border-red-800/50 text-red-300 text-xs">
+              <div className="p-3 mb-4 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/50 text-red-700 dark:text-red-300 text-xs">
                 {modalError}
               </div>
             )}
@@ -661,7 +676,7 @@ export default function AdminGalleries() {
               {/* Title & Slug */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                     Gallery Title *
                   </label>
                   <input
@@ -670,12 +685,12 @@ export default function AdminGalleries() {
                     placeholder="e.g. Whispers of the Coast"
                     value={formData.title}
                     onChange={(e) => handleTitleChange(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                    className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                     Shareable Slug *
                   </label>
                   <input
@@ -684,9 +699,9 @@ export default function AdminGalleries() {
                     placeholder="whispers-of-the-coast"
                     value={formData.slug}
                     onChange={(e) => setFormData({ ...formData, slug: slugify(e.target.value) })}
-                    className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#C4A882] font-mono outline-none"
+                    className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--accent-text)] font-mono outline-none"
                   />
-                  <p className="text-[10px] text-[#666666] mt-1">
+                  <p className="text-[10px] text-[var(--text-faint)] mt-1">
                     URL: /gallery/{formData.slug || "slug"}
                   </p>
                 </div>
@@ -695,7 +710,7 @@ export default function AdminGalleries() {
               {/* Subtitle & Category */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                     Subtitle
                   </label>
                   <input
@@ -703,18 +718,18 @@ export default function AdminGalleries() {
                     placeholder="e.g. An editorial wedding story in Big Sur"
                     value={formData.subtitle}
                     onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                    className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                     Category *
                   </label>
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                    className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] outline-none"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -739,7 +754,7 @@ export default function AdminGalleries() {
 
               {/* Cover Alt Text */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                   Cover Alt Text
                 </label>
                 <input
@@ -747,14 +762,14 @@ export default function AdminGalleries() {
                   placeholder="Alt text for cover image"
                   value={formData.coverAltText}
                   onChange={(e) => setFormData({ ...formData, coverAltText: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                  className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                 />
               </div>
 
               {/* Location & Year */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                     Location
                   </label>
                   <input
@@ -762,11 +777,11 @@ export default function AdminGalleries() {
                     placeholder="e.g. Carmel-by-the-Sea, California"
                     value={formData.location}
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                    className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                     Year
                   </label>
                   <input
@@ -775,14 +790,14 @@ export default function AdminGalleries() {
                     max="2100"
                     value={formData.year}
                     onChange={(e) => setFormData({ ...formData, year: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                    className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] outline-none"
                   />
                 </div>
               </div>
 
               {/* Description */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                   Editorial Story Description
                 </label>
                 <textarea
@@ -790,28 +805,31 @@ export default function AdminGalleries() {
                   placeholder="Detailed narrative about the couple, location, or atmosphere…"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                  className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                 />
               </div>
 
               {/* ── PHOTO SELECTION: Link from Portfolio ─────────────── */}
-              <div className="pt-2 border-t border-[#222222]">
+              <div className="pt-2 border-t border-[var(--admin-border-subtle)]">
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[#C4A882]">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
                     Link Portfolio Photos ({formData.selectedImageIds.length} selected)
                   </label>
-                  <span className="text-[10px] text-[#888888]">
+                  <span className="text-[10px] text-[var(--text-subtle)]">
                     Click photos to include in this gallery
                   </span>
                 </div>
 
-                <div className="max-h-44 overflow-y-auto p-2 rounded-lg bg-[#1a1a1a] border border-[#333333] grid grid-cols-4 sm:grid-cols-6 gap-2">
+                <div className="max-h-44 overflow-y-auto p-2 rounded-lg bg-[var(--admin-surface-nested)] border border-[var(--border-input)] grid grid-cols-4 sm:grid-cols-6 gap-2">
                   {portfolioPhotos.map((photo) => {
                     const isSelected = formData.selectedImageIds.includes(photo._id);
                     return (
-                      <div
+                      <button
+                        type="button"
                         key={photo._id}
                         onClick={() => handleToggleImageSelection(photo._id)}
+                        aria-pressed={isSelected}
+                        aria-label={`${isSelected ? "Deselect" : "Select"} ${photo.title}`}
                         className={`relative aspect-square rounded overflow-hidden cursor-pointer border-2 transition-all ${
                           isSelected
                             ? "border-[#C4A882] scale-[0.96]"
@@ -828,23 +846,23 @@ export default function AdminGalleries() {
                             <Check size={10} strokeWidth={3} />
                           </div>
                         )}
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
               </div>
 
               {/* ── EXTRA PHOTOS VIA IMAGE URL & LIGHTROOM PICKER ──── */}
-              <div className="pt-2 border-t border-[#222222]">
+              <div className="pt-2 border-t border-[var(--admin-border-subtle)]">
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882]">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
                     Add Additional Photos by Image URL ({formData.extraPhotos.length} added)
                   </label>
                   {formData.extraPhotos.length > 0 && (
                     <button
                       type="button"
                       onClick={handleClearExtraPhotos}
-                      className="text-[10px] text-[#888888] hover:text-red-400 transition-colors"
+                      className="text-[10px] text-[var(--text-subtle)] hover:text-red-500 transition-colors"
                     >
                       Clear all ({formData.extraPhotos.length})
                     </button>
@@ -853,9 +871,9 @@ export default function AdminGalleries() {
 
                 {/* Interactive Lightroom Photo Selection Grid if Lightroom photos are available */}
                 {lrDiscoveredPhotos.length > 0 && (
-                  <div className="mb-3 p-3 rounded-lg bg-[#141414] border border-orange-900/40 space-y-2">
+                  <div className="mb-3 p-3 rounded-lg bg-[var(--admin-surface-nested)] border border-orange-300 dark:border-orange-900/40 space-y-2">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 text-orange-400 text-xs font-semibold">
+                      <div className="flex items-center gap-1.5 text-orange-600 dark:text-orange-400 text-xs font-semibold">
                         <Images size={14} />
                         <span>Select Photos from Lightroom Album ({formData.extraPhotos.length} selected)</span>
                       </div>
@@ -863,7 +881,7 @@ export default function AdminGalleries() {
                         <button
                           type="button"
                           onClick={() => handleSelectTopLrPhotos(3)}
-                          className="px-2 py-0.5 rounded bg-orange-950/60 hover:bg-orange-900/80 border border-orange-700/50 text-[10px] text-orange-300 font-medium transition-colors"
+                          className="px-2 py-0.5 rounded bg-orange-100 dark:bg-orange-950/60 hover:bg-orange-200 dark:hover:bg-orange-900/80 border border-orange-300 dark:border-orange-700/50 text-[10px] text-orange-700 dark:text-orange-300 font-medium transition-colors"
                           title="Quickly select the first 3 photos"
                         >
                           + Select Top 3
@@ -872,7 +890,7 @@ export default function AdminGalleries() {
                           <button
                             type="button"
                             onClick={handleClearExtraPhotos}
-                            className="px-2 py-0.5 rounded bg-[#262626] hover:bg-[#333333] text-[10px] text-[#888888] hover:text-white transition-colors"
+                            className="px-2 py-0.5 rounded bg-[var(--admin-surface)] border border-[var(--border-input)] hover:bg-[var(--admin-hover)] text-[10px] text-[var(--text-subtle)] hover:text-[var(--text-primary)] transition-colors"
                           >
                             Deselect All
                           </button>
@@ -880,7 +898,7 @@ export default function AdminGalleries() {
                       </div>
                     </div>
 
-                    <p className="text-[11px] text-[#888888]">
+                    <p className="text-[11px] text-[var(--text-subtle)]">
                       Click any photo below to choose which photos to include in this gallery:
                     </p>
 
@@ -895,10 +913,10 @@ export default function AdminGalleries() {
                             onClick={() => handleToggleLrPhotoInGallery(photo)}
                             className={`relative aspect-square rounded-lg overflow-hidden border-2 transition-all group ${
                               isSelected
-                                ? "border-emerald-400 ring-2 ring-emerald-500/40 scale-[0.97]"
+                                ? "border-emerald-500 dark:border-emerald-400 ring-2 ring-emerald-500/40 scale-[0.97]"
                                 : isCover
                                 ? "border-amber-400/80 opacity-80"
-                                : "border-[#333333] hover:border-orange-500/60 opacity-80 hover:opacity-100"
+                                : "border-[var(--border-input)] hover:border-orange-500/60 opacity-80 hover:opacity-100"
                             }`}
                             title={`Photo #${photo.index + 1}${
                               isCover
@@ -918,7 +936,7 @@ export default function AdminGalleries() {
                                 e.target.nextSibling?.classList.remove("hidden");
                               }}
                             />
-                            <div className="hidden absolute inset-0 bg-[#1a1a1a] flex items-center justify-center">
+                            <div className="hidden absolute inset-0 bg-[var(--bg-card)] flex items-center justify-center">
                               <AlertCircle size={14} className="text-red-400/60" />
                             </div>
 
@@ -950,7 +968,7 @@ export default function AdminGalleries() {
                       <button
                         type="button"
                         onClick={() => setLrExtraExpanded(!lrExtraExpanded)}
-                        className="w-full text-[11px] text-orange-400/80 hover:text-orange-300 flex items-center justify-center gap-1 py-1.5 transition-colors border border-dashed border-orange-900/50 rounded mt-1"
+                        className="w-full text-[11px] text-orange-600 dark:text-orange-400/80 hover:text-orange-500 dark:hover:text-orange-300 flex items-center justify-center gap-1 py-1.5 transition-colors border border-dashed border-orange-300 dark:border-orange-900/50 rounded mt-1"
                       >
                         {lrExtraExpanded ? (
                           <><ChevronUp size={12} /> Show less</>
@@ -969,13 +987,19 @@ export default function AdminGalleries() {
                     placeholder="https://... direct image, Google Drive, or adobe.ly link"
                     value={extraPhotoInput.src}
                     onChange={(e) => setExtraPhotoInput({ ...extraPhotoInput, src: e.target.value })}
-                    className="flex-1 px-3 py-1.5 bg-[#1a1a1a] border border-[#333333] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAddExtraPhoto();
+                      }
+                    }}
+                    className="flex-1 px-3 py-1.5 bg-[var(--admin-input)] border border-[var(--border-input)] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleAddExtraPhoto}
                     disabled={isResolvingExtraLr}
-                    className="px-3 py-1.5 bg-[#333333] hover:bg-[#444444] disabled:opacity-50 text-xs text-[#FAF9F7] rounded-lg transition-colors flex items-center gap-1"
+                    className="px-3 py-1.5 bg-[var(--admin-surface-nested)] border border-[var(--border-input)] hover:bg-[var(--admin-hover)] disabled:opacity-50 text-xs text-[var(--text-primary)] rounded-lg transition-colors flex items-center gap-1"
                   >
                     {isResolvingExtraLr ? "Loading…" : "+ Add"}
                   </button>
@@ -984,14 +1008,14 @@ export default function AdminGalleries() {
                 {/* Selected Additional Photos Preview */}
                 {formData.extraPhotos.length > 0 && (
                   <div className="mt-2.5">
-                    <span className="text-[10px] text-[#888888] block mb-1">
+                    <span className="text-[10px] text-[var(--text-subtle)] block mb-1">
                       Currently added additional photos ({formData.extraPhotos.length}):
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {formData.extraPhotos.map((p, idx) => (
                         <div
                           key={idx}
-                          className="relative w-14 h-14 rounded-lg overflow-hidden border border-[#444444] group bg-black"
+                          className="relative w-14 h-14 rounded-lg overflow-hidden border border-[var(--border-input)] group bg-[var(--bg-card)]"
                           title={p.alt || `Photo ${idx + 1}`}
                         >
                           <SafeImage src={p.src} alt="" className="w-full h-full object-cover" />
@@ -1011,24 +1035,24 @@ export default function AdminGalleries() {
               </div>
 
               {/* Publish Toggle */}
-              <div className="pt-2 border-t border-[#222222]">
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#FAF9F7]">
+              <div className="pt-2 border-t border-[var(--admin-border-subtle)]">
+                <label className="flex items-center gap-2 cursor-pointer text-xs text-[var(--text-primary)]">
                   <input
                     type="checkbox"
                     checked={formData.isPublished}
                     onChange={(e) => setFormData({ ...formData, isPublished: e.target.checked })}
-                    className="w-4 h-4 rounded bg-[#1a1a1a] border-[#333333] text-[#C4A882] focus:ring-0"
+                    className="w-4 h-4 rounded bg-[var(--admin-input)] border-[var(--border-input)] accent-[#C4A882]"
                   />
                   <span>Publish Gallery to Live Website</span>
                 </label>
               </div>
 
               {/* Actions */}
-              <div className="pt-4 border-t border-[#222222] flex items-center justify-end gap-3">
+              <div className="pt-4 border-t border-[var(--admin-border-subtle)] flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border border-[#333333] hover:border-[#666666] text-xs text-[#FAF9F7] rounded-md transition-colors"
+                  className="px-4 py-2 border border-[var(--border-input)] hover:border-[var(--text-muted)] text-xs text-[var(--text-primary)] rounded-md transition-colors"
                 >
                   Cancel
                 </button>
@@ -1047,18 +1071,18 @@ export default function AdminGalleries() {
 
       {/* ── Delete Confirmation Dialog ──────────────────────────────── */}
       {galleryToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-[#141414] border border-red-500/30 rounded-xl p-6 shadow-2xl">
-            <h3 className="font-serif text-lg font-bold text-[#FAF9F7] mb-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+          <div className="w-full max-w-md bg-[var(--admin-surface)] border border-red-300 dark:border-red-500/30 rounded-xl p-6 shadow-2xl">
+            <h3 className="font-serif text-lg font-bold text-[var(--text-primary)] mb-2">
               Delete Gallery?
             </h3>
-            <p className="text-xs text-[#888888] mb-4">
-              Are you sure you want to delete <strong className="text-[#FAF9F7]">"{galleryToDelete.title}"</strong> (/{galleryToDelete.slug})? The gallery collection will be permanently removed from MongoDB. Underlying portfolio images will remain intact.
+            <p className="text-xs text-[var(--text-subtle)] mb-4">
+              Are you sure you want to delete <strong className="text-[var(--text-primary)]">"{galleryToDelete.title}"</strong> (/{galleryToDelete.slug})? The gallery collection will be permanently removed from MongoDB. Underlying portfolio images will remain intact.
             </p>
             <div className="flex items-center justify-end gap-3">
               <button
                 onClick={() => setGalleryToDelete(null)}
-                className="px-4 py-2 border border-[#333333] text-xs text-[#FAF9F7] rounded-md hover:bg-[#222222]"
+                className="px-4 py-2 border border-[var(--border-input)] text-xs text-[var(--text-primary)] rounded-md hover:bg-[var(--admin-hover)]"
               >
                 Cancel
               </button>

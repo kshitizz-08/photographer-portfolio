@@ -3,6 +3,7 @@ import { useEffect, Suspense, lazy } from "react";
 import ErrorBoundary      from "./components/common/ErrorBoundary";
 import { AuthProvider }   from "./context/AuthContext";
 import { ProfileProvider } from "./context/ProfileContext";
+import { ThemeProvider }   from "./context/ThemeContext";
 import Navbar      from "./components/layout/Navbar";
 import Footer      from "./components/layout/Footer";
 // Home is above-the-fold — keep eagerly loaded for instant first paint
@@ -44,8 +45,8 @@ function PageLoader() {
         style={{
           width: 32,
           height: 32,
-          border: "2px solid #E0DDD8",
-          borderTopColor: "#C4A882",
+          border: "2px solid var(--border-color, #E0DDD8)",
+          borderTopColor: "var(--accent, #C4A882)",
           borderRadius: "50%",
           animation: "spin 0.7s linear infinite",
         }}
@@ -87,44 +88,46 @@ function PublicLayout() {
 
 export default function App() {
   return (
-    <ErrorBoundary>
-      <BrowserRouter>
-        <ProfileProvider>
-          <AuthProvider>
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
-                {/* Admin authentication */}
-                <Route path="/admin/login" element={<AdminLogin />} />
+    <ThemeProvider>
+      <ErrorBoundary>
+        <BrowserRouter>
+          <ProfileProvider>
+            <AuthProvider>
+              <Suspense fallback={<PageLoader />}>
+                <Routes>
+                  {/* Admin authentication */}
+                  <Route path="/admin/login" element={<AdminLogin />} />
 
-                {/* Protected admin dashboard & studio management routes */}
-                <Route
-                  path="/admin"
-                  element={
-                    <ProtectedRoute>
-                      <AdminLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route index element={<Navigate to="/admin/dashboard" replace />} />
-                  <Route path="dashboard" element={<AdminDashboard />} />
-                  <Route path="portfolio" element={<AdminPortfolio />} />
-                  <Route path="galleries" element={<AdminGalleries />} />
-                  <Route path="services" element={<AdminServices />} />
-                  <Route path="inquiries" element={<AdminInquiries />} />
-                  <Route path="settings" element={<AdminSettings />} />
-                </Route>
+                  {/* Protected admin dashboard & studio management routes */}
+                  <Route
+                    path="/admin"
+                    element={
+                      <ProtectedRoute>
+                        <AdminLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route index element={<Navigate to="/admin/dashboard" replace />} />
+                    <Route path="dashboard" element={<AdminDashboard />} />
+                    <Route path="portfolio" element={<AdminPortfolio />} />
+                    <Route path="galleries" element={<AdminGalleries />} />
+                    <Route path="services" element={<AdminServices />} />
+                    <Route path="inquiries" element={<AdminInquiries />} />
+                    <Route path="settings" element={<AdminSettings />} />
+                  </Route>
 
-                {/* Index fallback */}
-                <Route path="/index.html" element={<Navigate to="/" replace />} />
+                  {/* Index fallback */}
+                  <Route path="/index.html" element={<Navigate to="/" replace />} />
 
-                {/* Public website */}
-                <Route path="/*" element={<PublicLayout />} />
-              </Routes>
-            </Suspense>
-          </AuthProvider>
-        </ProfileProvider>
-      </BrowserRouter>
-    </ErrorBoundary>
+                  {/* Public website */}
+                  <Route path="/*" element={<PublicLayout />} />
+                </Routes>
+              </Suspense>
+            </AuthProvider>
+          </ProfileProvider>
+        </BrowserRouter>
+      </ErrorBoundary>
+    </ThemeProvider>
   );
 }
 

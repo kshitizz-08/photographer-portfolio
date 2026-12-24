@@ -61,7 +61,7 @@ async function request(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;
   const method = (options.method || "GET").toUpperCase();
   const isGet = method === "GET";
-  const shouldCache = isGet && options.cache !== "no-store" && !endpoint.includes("/admin/stats");
+  const shouldCache = isGet && options.cache !== "no-store" && !endpoint.startsWith("/admin");
 
   // Check cache for GET requests
   if (shouldCache) {

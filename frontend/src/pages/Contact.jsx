@@ -62,15 +62,21 @@ export default function Contact() {
     const prefillType = searchParams.get("eventType") || searchParams.get("shootType");
     const prefillRef = searchParams.get("ref");
     if (prefillType || prefillRef) {
+      const displayName = (profile.name || "there").split(" ")[0];
       setForm((prev) => ({
         ...prev,
         shootType: prefillType || prev.shootType,
         message: prefillRef
-          ? `Hi Jalindar, I saw your "${prefillRef}" gallery and would love to discuss a similar shoot!`
+          ? `Hi ${displayName}, I saw your "${prefillRef}" gallery and would love to discuss a similar shoot!`
           : prev.message,
       }));
     }
-  }, [searchParams]);
+  }, [searchParams, profile.name]);
+
+  const shootTypeOptions =
+    form.shootType && !SHOOT_TYPES.includes(form.shootType)
+      ? [form.shootType, ...SHOOT_TYPES]
+      : SHOOT_TYPES;
 
   // Client-side validation before sending request
   const validate = () => {
@@ -213,15 +219,15 @@ export default function Contact() {
 
   const inputClass = (field) =>
     `w-full border-b ${
-      errors[field] ? "border-red-400" : "border-[#E0DDD8]"
-    } bg-transparent py-3 text-sm text-[#141414] placeholder:text-[#aaa] focus:outline-none focus:border-[#141414] transition-colors disabled:opacity-50 disabled:cursor-not-allowed`;
+      errors[field] ? "border-red-400" : "border-[var(--border-color)]"
+    } bg-transparent py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--border-strong)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed`;
 
   return (
     <main className="pt-32 pb-28">
       {/* ── Page Header ── */}
       <section className="max-w-7xl mx-auto px-6 mb-16" aria-labelledby="contact-heading">
-        <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b] mb-3">Shoot Inquiries</p>
-        <h1 id="contact-heading" className="font-serif text-5xl md:text-6xl text-[#141414] mb-6">
+        <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)] mb-3">Shoot Inquiries</p>
+        <h1 id="contact-heading" className="font-serif text-5xl md:text-6xl text-[var(--text-primary)] mb-6">
           Let&rsquo;s Talk
         </h1>
         <div className="w-12 h-px bg-[#C4A882]" />
@@ -231,7 +237,7 @@ export default function Contact() {
         <div className="grid grid-cols-1 md:grid-cols-5 gap-16 lg:gap-20">
           {/* ── Sidebar Contact info ── */}
           <aside className="md:col-span-2 flex flex-col gap-10">
-            <p className="text-[#6b6b6b] leading-relaxed">
+            <p className="text-[var(--text-muted)] leading-relaxed">
               Every shoot is approached with care, curiosity, and artistic intention. Complete the inquiry
               form with your date and vision, and {profile.name || "I"} will reply within 48 hours with availability and
               investment details.
@@ -242,68 +248,74 @@ export default function Contact() {
                 href={`mailto:${profile.email}`}
                 className="flex items-center gap-4 group"
               >
-                <div className="w-10 h-10 border border-[#E0DDD8] flex items-center justify-center group-hover:border-[#141414] transition-colors">
-                  <Mail size={16} className="text-[#6b6b6b]" />
+                <div className="w-10 h-10 border border-[var(--border-color)] flex items-center justify-center group-hover:border-[var(--border-strong)] transition-colors">
+                  <Mail size={16} className="text-[var(--text-muted)]" />
                 </div>
                 <div>
-                  <p className="text-xs tracking-widest uppercase text-[#6b6b6b] mb-0.5">Email</p>
-                  <p className="text-sm text-[#141414]">{profile.email}</p>
+                  <p className="text-xs tracking-widest uppercase text-[var(--text-muted)] mb-0.5">Email</p>
+                  <p className="text-sm text-[var(--text-primary)]">{profile.email}</p>
                 </div>
               </a>
 
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 border border-[#E0DDD8] flex items-center justify-center">
-                  <Phone size={16} className="text-[#6b6b6b]" />
+                <div className="w-10 h-10 border border-[var(--border-color)] flex items-center justify-center">
+                  <Phone size={16} className="text-[var(--text-muted)]" />
                 </div>
                 <div>
-                  <p className="text-xs tracking-widest uppercase text-[#6b6b6b] mb-0.5">Phone</p>
-                  <p className="text-sm text-[#141414]">{profile.phone}</p>
+                  <p className="text-xs tracking-widest uppercase text-[var(--text-muted)] mb-0.5">Phone</p>
+                  <p className="text-sm text-[var(--text-primary)]">{profile.phone}</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 border border-[#E0DDD8] flex items-center justify-center">
-                  <MapPin size={16} className="text-[#6b6b6b]" />
+                <div className="w-10 h-10 border border-[var(--border-color)] flex items-center justify-center">
+                  <MapPin size={16} className="text-[var(--text-muted)]" />
                 </div>
                 <div>
-                  <p className="text-xs tracking-widest uppercase text-[#6b6b6b] mb-0.5">Based In</p>
-                  <p className="text-sm text-[#141414]">{profile.location}</p>
+                  <p className="text-xs tracking-widest uppercase text-[var(--text-muted)] mb-0.5">Based In</p>
+                  <p className="text-sm text-[var(--text-primary)]">{profile.location}</p>
                 </div>
               </div>
             </div>
 
             {/* Social links */}
-            <div className="border-t border-[#E0DDD8] pt-8">
-              <p className="text-xs tracking-widest uppercase text-[#6b6b6b] mb-4">Follow Along</p>
-              <div className="flex items-center gap-5">
-                <a
-                  href="https://www.instagram.com/jalindar_pale_photography"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram"
-                  className="flex items-center gap-2 text-sm text-[#6b6b6b] hover:text-[#E1306C] transition-colors group"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-[#E1306C]">
-                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-                    <circle cx="12" cy="12" r="4"/>
-                    <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/>
-                  </svg>
-                  Instagram
-                </a>
-                <a
-                  href="https://wa.me/918408031390"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="WhatsApp"
-                  className="flex items-center gap-2 text-sm text-[#6b6b6b] hover:text-[#25D366] transition-colors group"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-[#25D366]">
-                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-                  </svg>
-                  WhatsApp
-                </a>
+            {(profile.socialLinks?.instagram || profile.instagram || profile.phone) && (
+              <div className="border-t border-[var(--border-color)] pt-8">
+                <p className="text-xs tracking-widest uppercase text-[var(--text-muted)] mb-4">Follow Along</p>
+                <div className="flex items-center gap-5">
+                  {(profile.socialLinks?.instagram || profile.instagram) && (
+                    <a
+                      href={profile.socialLinks?.instagram || profile.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Instagram"
+                      className="flex items-center gap-2 text-sm text-[var(--text-muted)] hover:text-[#E1306C] transition-colors group"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-[#E1306C]">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                        <circle cx="12" cy="12" r="4"/>
+                        <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/>
+                      </svg>
+                      Instagram
+                    </a>
+                  )}
+                  {profile.phone && (
+                    <a
+                      href={`https://wa.me/${profile.phone.replace(/[^0-9]/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="WhatsApp"
+                      className="flex items-center gap-2 text-sm text-[var(--text-muted)] hover:text-[#25D366] transition-colors group"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-[#25D366]">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                      </svg>
+                      WhatsApp
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </aside>
 
           {/* ── Main Form or Thank You State ── */}
@@ -312,33 +324,34 @@ export default function Contact() {
               /* ── Professional Thank You State ── */
               <div
                 id="inquiry-success-card"
-                className="border border-[#E0DDD8] bg-[#FDFCFB] p-8 sm:p-12 text-left"
+                className="border border-[var(--border-color)] bg-[var(--bg-surface-alt)] p-8 sm:p-12 text-left"
                 aria-live="polite"
               >
                 <div className="flex items-center gap-3 text-[#C4A882] mb-4">
                   <CheckCircle size={32} />
-                  <span className="text-xs tracking-[0.25em] uppercase text-[#6b6b6b]">
+                  <span className="text-xs tracking-[0.25em] uppercase text-[var(--text-muted)]">
                     Inquiry Confirmed
                   </span>
                 </div>
 
-                <h2 className="font-serif text-3xl sm:text-4xl text-[#141414] mb-3">
+                <h2 className="font-serif text-3xl sm:text-4xl text-[var(--text-primary)] mb-3">
                   Thank You, {submittedInquiry.name}
                 </h2>
 
-                <p className="text-[#6b6b6b] text-sm leading-relaxed mb-8">
-                  Your inquiry has been successfully recorded in our studio database. Jalindar personally
+                <p className="text-[var(--text-muted)] text-sm leading-relaxed mb-8">
+                  Your inquiry has been successfully recorded in our studio database.{" "}
+                  {(profile.name || "The photographer").split(" ")[0]} personally
                   reviews every shoot brief and will be in touch within 48 hours at{" "}
-                  <strong className="text-[#141414] font-medium">{submittedInquiry.email}</strong>.
+                  <strong className="text-[var(--text-primary)] font-medium">{submittedInquiry.email}</strong>.
                 </p>
 
                 {/* Reference ID Banner */}
-                <div className="bg-[#F5F2EB] border border-[#E8E4DC] p-5 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-5 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <p className="text-[11px] tracking-widest uppercase text-[#888] mb-1">
+                    <p className="text-[11px] tracking-widest uppercase text-[var(--text-subtle)] mb-1">
                       Inquiry Reference Number
                     </p>
-                    <p className="font-mono text-lg font-semibold text-[#141414] tracking-wide">
+                    <p className="font-mono text-lg font-semibold text-[var(--text-primary)] tracking-wide">
                       {submittedInquiry.referenceId}
                     </p>
                   </div>
@@ -346,7 +359,7 @@ export default function Contact() {
                   <button
                     onClick={() => handleCopyReference(submittedInquiry.referenceId)}
                     id="copy-reference-btn"
-                    className="inline-flex items-center gap-2 border border-[#141414] px-4 py-2 text-xs tracking-widest uppercase text-[#141414] hover:bg-[#141414] hover:text-[#FAF9F7] transition-all self-start sm:self-auto"
+                    className="inline-flex items-center gap-2 border border-[var(--border-strong)] px-4 py-2 text-xs tracking-widest uppercase text-[var(--text-primary)] hover:bg-[var(--text-primary)] hover:text-[var(--bg-primary)] transition-all self-start sm:self-auto"
                     aria-label="Copy inquiry reference number"
                   >
                     {copiedRef ? <Check size={13} className="text-[#C4A882]" /> : <Copy size={13} />}
@@ -355,33 +368,33 @@ export default function Contact() {
                 </div>
 
                 {/* Summary Table */}
-                <div className="border border-[#E0DDD8] divide-y divide-[#E0DDD8] text-xs mb-8">
-                  <div className="flex justify-between py-2.5 px-4 bg-[#FAF9F7]">
-                    <span className="text-[#888] uppercase tracking-wider">Shoot Type</span>
-                    <span className="font-medium text-[#141414]">{submittedInquiry.shootType}</span>
+                <div className="border border-[var(--border-color)] divide-y divide-[var(--border-color)] text-xs mb-8">
+                  <div className="flex justify-between py-2.5 px-4 bg-[var(--bg-primary)]">
+                    <span className="text-[var(--text-subtle)] uppercase tracking-wider">Shoot Type</span>
+                    <span className="font-medium text-[var(--text-primary)]">{submittedInquiry.shootType}</span>
                   </div>
                   {submittedInquiry.preferredDate && (
                     <div className="flex justify-between py-2.5 px-4">
-                      <span className="text-[#888] uppercase tracking-wider">Preferred Date</span>
-                      <span className="font-medium text-[#141414]">{submittedInquiry.preferredDate}</span>
+                      <span className="text-[var(--text-subtle)] uppercase tracking-wider">Preferred Date</span>
+                      <span className="font-medium text-[var(--text-primary)]">{submittedInquiry.preferredDate}</span>
                     </div>
                   )}
                   {submittedInquiry.location && (
-                    <div className="flex justify-between py-2.5 px-4 bg-[#FAF9F7]">
-                      <span className="text-[#888] uppercase tracking-wider">Location</span>
-                      <span className="font-medium text-[#141414]">{submittedInquiry.location}</span>
+                    <div className="flex justify-between py-2.5 px-4 bg-[var(--bg-primary)]">
+                      <span className="text-[var(--text-subtle)] uppercase tracking-wider">Location</span>
+                      <span className="font-medium text-[var(--text-primary)]">{submittedInquiry.location}</span>
                     </div>
                   )}
                   {submittedInquiry.budget && (
                     <div className="flex justify-between py-2.5 px-4">
-                      <span className="text-[#888] uppercase tracking-wider">Estimated Budget</span>
-                      <span className="font-medium text-[#141414]">{submittedInquiry.budget}</span>
+                      <span className="text-[var(--text-subtle)] uppercase tracking-wider">Estimated Budget</span>
+                      <span className="font-medium text-[var(--text-primary)]">{submittedInquiry.budget}</span>
                     </div>
                   )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-4 border-t border-[#E0DDD8]">
-                  <div className="flex items-center gap-2 text-xs text-[#888]">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-4 border-t border-[var(--border-color)]">
+                  <div className="flex items-center gap-2 text-xs text-[var(--text-subtle)]">
                     <Clock size={14} className="text-[#C4A882]" />
                     <span>Response time: Under 48 hours</span>
                   </div>
@@ -392,7 +405,7 @@ export default function Contact() {
                       setServerError("");
                     }}
                     id="submit-another-inquiry-btn"
-                    className="text-xs tracking-widest uppercase border-b border-[#141414] pb-0.5 text-[#141414] hover:text-[#C4A882] hover:border-[#C4A882] transition-colors"
+                    className="text-xs tracking-widest uppercase border-b border-[var(--border-strong)] pb-0.5 text-[var(--text-primary)] hover:text-[#C4A882] hover:border-[#C4A882] transition-colors"
                   >
                     Submit Another Inquiry
                   </button>
@@ -411,7 +424,7 @@ export default function Contact() {
                 {serverError && (
                   <div
                     role="alert"
-                    className="p-4 border border-red-300 bg-red-50/70 text-red-700 text-xs flex items-start gap-3 leading-relaxed"
+                    className="p-4 border border-red-300 dark:border-red-800/60 bg-red-50/70 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-xs flex items-start gap-3 leading-relaxed"
                   >
                     <AlertCircle size={16} className="shrink-0 mt-0.5" />
                     <div>
@@ -426,7 +439,7 @@ export default function Contact() {
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="text-xs tracking-widest uppercase text-[#6b6b6b] block mb-2"
+                      className="text-xs tracking-widest uppercase text-[var(--text-muted)] block mb-2"
                     >
                       Client Name <span className="text-red-400">*</span>
                     </label>
@@ -448,7 +461,7 @@ export default function Contact() {
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="text-xs tracking-widest uppercase text-[#6b6b6b] block mb-2"
+                      className="text-xs tracking-widest uppercase text-[var(--text-muted)] block mb-2"
                     >
                       Email Address <span className="text-red-400">*</span>
                     </label>
@@ -473,9 +486,9 @@ export default function Contact() {
                   <div>
                     <label
                       htmlFor="contact-phone"
-                      className="text-xs tracking-widest uppercase text-[#6b6b6b] block mb-2"
+                      className="text-xs tracking-widest uppercase text-[var(--text-muted)] block mb-2"
                     >
-                      Phone Number <span className="text-[#aaa] text-[10px] lowercase">(optional)</span>
+                      Phone Number <span className="text-[var(--text-faint)] text-[10px] lowercase">(optional)</span>
                     </label>
                     <input
                       id="contact-phone"
@@ -494,7 +507,7 @@ export default function Contact() {
                   <div>
                     <label
                       htmlFor="contact-shootType"
-                      className="text-xs tracking-widest uppercase text-[#6b6b6b] block mb-2"
+                      className="text-xs tracking-widest uppercase text-[var(--text-muted)] block mb-2"
                     >
                       Shoot Type <span className="text-red-400">*</span>
                     </label>
@@ -508,7 +521,7 @@ export default function Contact() {
                       aria-required="true"
                     >
                       <option value="">Select a shoot type…</option>
-                      {SHOOT_TYPES.map((t) => (
+                      {shootTypeOptions.map((t) => (
                         <option key={t} value={t}>
                           {t}
                         </option>
@@ -525,9 +538,9 @@ export default function Contact() {
                   <div>
                     <label
                       htmlFor="contact-preferredDate"
-                      className="text-xs tracking-widest uppercase text-[#6b6b6b] block mb-2"
+                      className="text-xs tracking-widest uppercase text-[var(--text-muted)] block mb-2"
                     >
-                      Preferred Shoot Date <span className="text-[#aaa] text-[10px] lowercase">(optional)</span>
+                      Preferred Shoot Date <span className="text-[var(--text-faint)] text-[10px] lowercase">(optional)</span>
                     </label>
                     <input
                       id="contact-preferredDate"
@@ -543,9 +556,9 @@ export default function Contact() {
                   <div>
                     <label
                       htmlFor="contact-location"
-                      className="text-xs tracking-widest uppercase text-[#6b6b6b] block mb-2"
+                      className="text-xs tracking-widest uppercase text-[var(--text-muted)] block mb-2"
                     >
-                      Shoot Location <span className="text-[#aaa] text-[10px] lowercase">(optional)</span>
+                      Shoot Location <span className="text-[var(--text-faint)] text-[10px] lowercase">(optional)</span>
                     </label>
                     <input
                       id="contact-location"
@@ -567,9 +580,9 @@ export default function Contact() {
                 <div>
                   <label
                     htmlFor="contact-budget"
-                    className="text-xs tracking-widest uppercase text-[#6b6b6b] block mb-2"
+                    className="text-xs tracking-widest uppercase text-[var(--text-muted)] block mb-2"
                   >
-                    Estimated Budget <span className="text-[#aaa] text-[10px] lowercase">(optional)</span>
+                    Estimated Budget <span className="text-[var(--text-faint)] text-[10px] lowercase">(optional)</span>
                   </label>
                   <select
                     id="contact-budget"
@@ -592,7 +605,7 @@ export default function Contact() {
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="text-xs tracking-widest uppercase text-[#6b6b6b] block mb-2"
+                    className="text-xs tracking-widest uppercase text-[var(--text-muted)] block mb-2"
                   >
                     Tell Me About Your Vision <span className="text-red-400">*</span>
                   </label>
@@ -617,11 +630,11 @@ export default function Contact() {
                   type="submit"
                   id="contact-submit-btn"
                   disabled={submitting}
-                  className="self-start inline-flex items-center gap-3 bg-[#141414] text-[#FAF9F7] text-xs tracking-widest uppercase px-8 py-4 hover:bg-[#3a3a3a] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="self-start inline-flex items-center gap-3 bg-[var(--text-primary)] text-[var(--bg-primary)] text-xs tracking-widest uppercase px-8 py-4 hover:opacity-85 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {submitting ? (
                     <>
-                      <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <div className="w-3.5 h-3.5 border-2 border-[var(--bg-primary)]/30 border-t-[var(--bg-primary)] rounded-full animate-spin" />
                       <span>
                         {slowSubmitting ? "Waking server & sending…" : "Submitting Inquiry…"}
                       </span>

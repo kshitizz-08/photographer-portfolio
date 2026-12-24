@@ -19,10 +19,10 @@ function GalleriesStrip({ galleries, loading }) {
     <section className="max-w-7xl mx-auto px-6 mb-14" aria-labelledby="galleries-strip-heading">
       <div className="flex items-end justify-between mb-8 flex-wrap gap-4">
         <div>
-          <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b] mb-2">
+          <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)] mb-2">
             Curated Stories
           </p>
-          <h2 id="galleries-strip-heading" className="font-serif text-2xl text-[#141414]">
+          <h2 id="galleries-strip-heading" className="font-serif text-2xl text-[var(--text-primary)]">
             Gallery Collections
           </h2>
         </div>
@@ -34,7 +34,7 @@ function GalleriesStrip({ galleries, loading }) {
             key={gallery.slug}
             to={`/gallery/${gallery.slug}`}
             id={`gallery-card-${gallery.slug}`}
-            className="group block overflow-hidden bg-[#E8E5DF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C4A882]"
+            className="group block overflow-hidden bg-[var(--bg-card)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C4A882]"
             aria-label={`Open gallery: ${gallery.title}`}
           >
             {/* Cover image */}
@@ -50,22 +50,22 @@ function GalleriesStrip({ galleries, loading }) {
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
               />
               {/* Category pill */}
-              <span className="absolute top-3 left-3 text-[10px] tracking-[0.2em] uppercase bg-[#FAF9F7]/90 text-[#141414] px-2.5 py-1">
+              <span className="absolute top-3 left-3 text-[10px] tracking-[0.2em] uppercase bg-[var(--bg-primary)]/90 text-[var(--text-primary)] px-2.5 py-1">
                 {gallery.category}
               </span>
             </div>
 
             {/* Card footer */}
-            <div className="flex items-center justify-between px-4 py-4 border-t border-[#E0DDD8]">
+            <div className="flex items-center justify-between px-4 py-4 border-t border-[var(--border-color)]">
               <div className="min-w-0">
-                <h3 className="font-serif text-base text-[#141414] group-hover:text-[#C4A882] transition-colors truncate">
+                <h3 className="font-serif text-base text-[var(--text-primary)] group-hover:text-[#C4A882] transition-colors truncate">
                   {gallery.title}
                 </h3>
-                <p className="text-[11px] text-[#6b6b6b] mt-0.5 truncate">{gallery.subtitle}</p>
+                <p className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate">{gallery.subtitle}</p>
               </div>
               <ArrowRight
                 size={16}
-                className="shrink-0 ml-3 text-[#aaa] group-hover:text-[#141414] group-hover:translate-x-0.5 transition-all duration-200"
+                className="shrink-0 ml-3 text-[var(--text-faint)] group-hover:text-[var(--text-primary)] group-hover:translate-x-0.5 transition-all duration-200"
               />
             </div>
           </Link>
@@ -146,15 +146,15 @@ export default function Portfolio() {
         className="max-w-7xl mx-auto px-6 mb-10 md:mb-14"
         aria-labelledby="portfolio-heading"
       >
-        <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b] mb-3">Work</p>
+        <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)] mb-3">Work</p>
         <h1
           id="portfolio-heading"
-          className="font-serif text-5xl md:text-6xl text-[#141414] mb-6"
+          className="font-serif text-5xl md:text-6xl text-[var(--text-primary)] mb-6"
         >
           Portfolio
         </h1>
         <div className="w-12 h-px bg-[#C4A882] mb-8" />
-        <p className="text-sm text-[#6b6b6b] max-w-lg leading-relaxed">
+        <p className="text-sm text-[var(--text-muted)] max-w-lg leading-relaxed">
           A selection of work across weddings, engagements, portraits, events, and travel.
           Browse curated gallery collections or explore individual photographs below.
         </p>
@@ -187,8 +187,8 @@ export default function Portfolio() {
                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C4A882]
                   ${
                     isActive
-                      ? "bg-[#141414] text-[#FAF9F7] border-[#141414]"
-                      : "bg-transparent text-[#6b6b6b] border-[#E0DDD8] hover:border-[#141414] hover:text-[#141414]"
+                      ? "bg-[var(--text-primary)] text-[var(--bg-primary)] border-[var(--border-strong)]"
+                      : "bg-transparent text-[var(--text-muted)] border-[var(--border-color)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                   }
                 `}
               >
@@ -220,21 +220,21 @@ export default function Portfolio() {
         <>
           {/* Section header for photographs with accurate count */}
           <div className="max-w-7xl mx-auto px-6 mb-8">
-            <div className="flex items-end justify-between flex-wrap gap-4 pb-4 border-b border-[#E0DDD8]">
+            <div className="flex items-end justify-between flex-wrap gap-4 pb-4 border-b border-[var(--border-color)]">
               <div>
-                <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b] mb-1">
+                <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)] mb-1">
                   {activeCategory === "All" ? "Individual Works" : `${activeCategory} Collection`}
                 </p>
-                <h2 className="font-serif text-2xl text-[#141414]">
+                <h2 className="font-serif text-2xl text-[var(--text-primary)]">
                   {activeCategory === "All" ? "All Photographs" : `${activeCategory} Photographs`}
                 </h2>
               </div>
               {!loadingPhotos && !photoError && (
-                <p className="text-xs text-[#888888] tracking-wide">
-                  Showing <span className="text-[#141414] font-medium">{photos.length}</span>{" "}
+                <p className="text-xs text-[var(--text-subtle)] tracking-wide">
+                  Showing <span className="text-[var(--text-primary)] font-medium">{photos.length}</span>{" "}
                   {photos.length === 1 ? "photograph" : "photographs"}
                   {activeCategory !== "All" && (
-                    <> in <span className="text-[#141414] font-medium">{activeCategory}</span></>
+                    <> in <span className="text-[var(--text-primary)] font-medium">{activeCategory}</span></>
                   )}
                 </p>
               )}

@@ -6,7 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="no-referrer" />
     <meta name="description" content="Jalindar Pale — Professional photography portfolio. Specializing in weddings, portraits, landscape, and editorial photography." />
-    <meta name="theme-color" content="#141414" />
+    <meta name="theme-color" content="#FAF9F7" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem("photographer_theme");
+          var isDark = theme === "dark";
+          var root = document.documentElement;
+          root.classList.toggle("dark", isDark);
+          root.setAttribute("data-theme", isDark ? "dark" : "light");
+          root.style.colorScheme = isDark ? "dark" : "light";
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", isDark ? "#0A0A0A" : "#FAF9F7");
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- DNS prefetch for image CDNs used by portfolio photos -->
     <link rel="dns-prefetch" href="https://images.unsplash.com" />

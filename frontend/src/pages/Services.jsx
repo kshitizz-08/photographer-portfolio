@@ -33,12 +33,12 @@ export default function Services() {
     <main className="pt-32 pb-28">
       {/* Page Header */}
       <section className="max-w-7xl mx-auto px-6 mb-20" aria-labelledby="services-heading">
-        <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b] mb-3">What I Offer</p>
-        <h1 id="services-heading" className="font-serif text-5xl md:text-6xl text-[#141414] mb-6">
+        <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)] mb-3">What I Offer</p>
+        <h1 id="services-heading" className="font-serif text-5xl md:text-6xl text-[var(--text-primary)] mb-6">
           Services
         </h1>
         <div className="w-12 h-px bg-[#C4A882] mb-8" />
-        <p className="text-[#6b6b6b] max-w-xl leading-relaxed">
+        <p className="text-[var(--text-muted)] max-w-xl leading-relaxed">
           Every session is tailored to your story. Below you will find the core experiences I offer — each one designed with intention, delivered with care.
         </p>
       </section>
@@ -58,7 +58,7 @@ export default function Services() {
           <EmptyState title="No Services Listed" message="Services are currently being updated." />
         </div>
       ) : (
-        <div className="max-w-7xl mx-auto px-6 flex flex-col gap-0 divide-y divide-[#E0DDD8]">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col gap-0 divide-y divide-[var(--border-color)]">
           {services.map((service, i) => {
             const imgSrc = service.coverImage?.imageUrl || service.coverImage?.src;
             const imgAlt = service.coverImage?.altText || service.coverImage?.alt || service.name;
@@ -71,7 +71,7 @@ export default function Services() {
               >
                 {/* Image — alternates left/right */}
                 <div
-                  className={`aspect-[4/3] overflow-hidden bg-[#E0DDD8] ${
+                  className={`aspect-[4/3] overflow-hidden bg-[var(--bg-card)] ${
                     i % 2 === 1 ? "md:order-2" : ""
                   }`}
                 >
@@ -95,22 +95,22 @@ export default function Services() {
                     i % 2 === 1 ? "md:pr-16 md:order-1" : "md:pl-16"
                   } py-10 md:py-0`}
                 >
-                  <p className="text-xs tracking-[0.3em] uppercase text-[#C4A882] mb-4">
+                  <p className="text-xs tracking-[0.3em] uppercase text-[var(--accent-text)] mb-4">
                     {formatINRStarting(service.startingPrice)}
                   </p>
                   <h2
                     id={`service-${service.slug}-heading`}
-                    className="font-serif text-3xl md:text-4xl text-[#141414] mb-5"
+                    className="font-serif text-3xl md:text-4xl text-[var(--text-primary)] mb-5"
                   >
                     {service.name || service.title}
                   </h2>
-                  <p className="text-[#6b6b6b] leading-relaxed mb-8">{service.description}</p>
+                  <p className="text-[var(--text-muted)] leading-relaxed mb-8">{service.description}</p>
 
                   {/* Includes */}
                   {service.features && service.features.length > 0 && (
                     <ul className="flex flex-col gap-2 mb-8">
                       {service.features.map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-3 text-sm text-[#3a3a3a]">
+                        <li key={idx} className="flex items-start gap-3 text-sm text-[var(--text-secondary)]">
                           <Check size={16} className="text-[#C4A882] shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
@@ -120,14 +120,14 @@ export default function Services() {
 
                   {/* Deliverables note */}
                   {service.deliverables && (
-                    <p className="text-xs text-[#888] italic mb-8 border-l border-[#C4A882] pl-3">
+                    <p className="text-xs text-[var(--text-subtle)] italic mb-8 border-l border-[#C4A882] pl-3">
                       Deliverables: {service.deliverables}
                     </p>
                   )}
 
                   <Link
                     to={`/contact?eventType=${encodeURIComponent(service.name || "")}`}
-                    className="self-start inline-flex items-center gap-2 text-xs tracking-widest uppercase text-[#141414] border-b border-[#141414] pb-1 hover:border-[#C4A882] hover:text-[#C4A882] transition-colors"
+                    className="self-start inline-flex items-center gap-2 text-xs tracking-widest uppercase text-[var(--text-primary)] border-b border-[var(--border-strong)] pb-1 hover:border-[#C4A882] hover:text-[#C4A882] transition-colors"
                   >
                     Inquire About This Session <ArrowRight size={14} />
                   </Link>

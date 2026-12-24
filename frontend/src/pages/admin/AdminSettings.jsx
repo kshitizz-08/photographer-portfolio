@@ -171,12 +171,12 @@ export default function AdminSettings() {
   return (
     <div className="space-y-6">
       {/* ── Top Header ──────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#C4A882]/15">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--admin-border)]">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#FAF9F7]">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
             Studio Settings & Profile
           </h1>
-          <p className="text-xs sm:text-sm text-[#999999] mt-0.5">
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
             Configure photographer credentials, artist bio, hero taglines, and social media channels.
           </p>
         </div>
@@ -186,7 +186,7 @@ export default function AdminSettings() {
             href="/about"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#C4A882]/30 hover:border-[#C4A882] text-xs text-[#FAF9F7] rounded-md transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 border border-[var(--admin-border)] hover:border-[#C4A882] text-xs text-[var(--text-primary)] rounded-md transition-colors"
           >
             <ExternalLink size={13} />
             Preview About Page
@@ -196,24 +196,24 @@ export default function AdminSettings() {
 
       {/* ── Alerts ──────────────────────────────────────────────────── */}
       {successNotice && (
-        <div className="p-3.5 rounded-lg bg-emerald-950/40 border border-emerald-800/50 text-emerald-300 text-xs flex items-center justify-between animate-fadeIn">
+        <div className="p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between animate-fadeIn">
           <div className="flex items-center gap-2">
             <Check size={16} />
             <span>{successNotice}</span>
           </div>
-          <button onClick={() => setSuccessNotice(null)} className="text-emerald-400 hover:text-white">
+          <button onClick={() => setSuccessNotice(null)} className="text-emerald-600 dark:text-emerald-400 hover:opacity-75">
             <X size={14} />
           </button>
         </div>
       )}
 
       {error && (
-        <div className="p-3.5 rounded-lg bg-red-950/40 border border-red-800/50 text-red-300 text-xs flex items-center justify-between">
+        <div className="p-3.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/50 text-red-700 dark:text-red-300 text-xs flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertCircle size={16} />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError(null)} className="text-red-400 hover:text-white">
+          <button onClick={() => setError(null)} className="text-red-600 dark:text-red-400 hover:opacity-75">
             <X size={14} />
           </button>
         </div>
@@ -221,21 +221,21 @@ export default function AdminSettings() {
 
       {/* ── Main Form ───────────────────────────────────────────────── */}
       {loading ? (
-        <div className="py-20 text-center text-sm text-[#666666]">
+        <div className="py-20 text-center text-sm text-[var(--text-faint)]">
           Loading studio profile from MongoDB…
         </div>
       ) : (
         <form onSubmit={handleSaveSettings} className="space-y-6">
           {/* Section 1: Basic Identity & Studio Contact */}
-          <div className="p-6 rounded-xl bg-[#141414] border border-[#C4A882]/15 space-y-4">
-            <h2 className="font-serif text-lg font-bold text-[#FAF9F7] flex items-center gap-2 pb-2 border-b border-[#222222]">
-              <User size={18} className="text-[#C4A882]" />
+          <div className="p-6 rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)] space-y-4 shadow-sm">
+            <h2 className="font-serif text-lg font-bold text-[var(--text-primary)] flex items-center gap-2 pb-2 border-b border-[var(--admin-border-subtle)]">
+              <User size={18} className="text-[var(--accent-text)]" />
               Photographer Identity & Contact
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                   Full Name *
                 </label>
                 <input
@@ -243,12 +243,12 @@ export default function AdminSettings() {
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                  className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                   Professional Title
                 </label>
                 <input
@@ -256,14 +256,14 @@ export default function AdminSettings() {
                   placeholder="e.g. Fine Art & Editorial Photographer"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                  className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                   Studio Location
                 </label>
                 <input
@@ -271,12 +271,12 @@ export default function AdminSettings() {
                   placeholder="e.g. San Francisco, CA & Worldwide"
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                  className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                   Studio Phone
                 </label>
                 <input
@@ -284,13 +284,13 @@ export default function AdminSettings() {
                   placeholder="+91 84080 31390"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                  className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                 Studio Contact Email
               </label>
               <input
@@ -298,20 +298,20 @@ export default function AdminSettings() {
                 placeholder="jalindarpalephotography@gmail.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
               />
             </div>
           </div>
 
           {/* Section 2: Website Editorial Copy & Hero Section */}
-          <div className="p-6 rounded-xl bg-[#141414] border border-[#C4A882]/15 space-y-4">
-            <h2 className="font-serif text-lg font-bold text-[#FAF9F7] flex items-center gap-2 pb-2 border-b border-[#222222]">
-              <Globe size={18} className="text-[#C4A882]" />
+          <div className="p-6 rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)] space-y-4 shadow-sm">
+            <h2 className="font-serif text-lg font-bold text-[var(--text-primary)] flex items-center gap-2 pb-2 border-b border-[var(--admin-border-subtle)]">
+              <Globe size={18} className="text-[var(--accent-text)]" />
               Website Hero & Editorial Copy
             </h2>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                 Hero Background Image URL (Home Page Banner)
               </label>
               <input
@@ -319,12 +319,12 @@ export default function AdminSettings() {
                 placeholder="https://images.unsplash.com/... or Google Drive link"
                 value={formData.heroImageUrl}
                 onChange={(e) => setFormData({ ...formData, heroImageUrl: e.target.value })}
-                className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                 Hero Heading (Home Page Top Tagline)
               </label>
               <input
@@ -332,12 +332,12 @@ export default function AdminSettings() {
                 placeholder="Capturing Moments That Last Forever."
                 value={formData.heroHeading}
                 onChange={(e) => setFormData({ ...formData, heroHeading: e.target.value })}
-                className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                 Hero Subheading
               </label>
               <input
@@ -345,39 +345,39 @@ export default function AdminSettings() {
                 placeholder="Visual storyteller specializing in authentic love stories, portraits, and refined aesthetics."
                 value={formData.heroSubheading}
                 onChange={(e) => setFormData({ ...formData, heroSubheading: e.target.value })}
-                className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                 Short Bio (Footer & Teasers)
               </label>
               <textarea
                 rows={2}
                 value={formData.shortBio}
                 onChange={(e) => setFormData({ ...formData, shortBio: e.target.value })}
-                className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                 Full Artist Bio (About Page)
               </label>
               <textarea
                 rows={5}
                 value={formData.bio}
                 onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] leading-relaxed outline-none"
+                className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] leading-relaxed outline-none"
               />
             </div>
           </div>
 
           {/* Section 3: Photographer Portrait Image */}
-          <div className="p-6 rounded-xl bg-[#141414] border border-[#C4A882]/15 space-y-4">
-            <h2 className="font-serif text-lg font-bold text-[#FAF9F7] flex items-center gap-2 pb-2 border-b border-[#222222]">
-              <Camera size={18} className="text-[#C4A882]" />
+          <div className="p-6 rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)] space-y-4 shadow-sm">
+            <h2 className="font-serif text-lg font-bold text-[var(--text-primary)] flex items-center gap-2 pb-2 border-b border-[var(--admin-border-subtle)]">
+              <Camera size={18} className="text-[var(--accent-text)]" />
               Artist Portrait Image
             </h2>
 
@@ -393,30 +393,30 @@ export default function AdminSettings() {
               />
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                   Image Alt Text
                 </label>
                 <input
                   type="text"
-                  placeholder="Elena Vasquez holding a 35mm camera"
+                  placeholder="Jalindar Pale holding a 35mm camera"
                   value={formData.profileAltText}
                   onChange={(e) => setFormData({ ...formData, profileAltText: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                  className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                 />
               </div>
             </div>
           </div>
 
           {/* Section 4: Social Media Links */}
-          <div className="p-6 rounded-xl bg-[#141414] border border-[#C4A882]/15 space-y-4">
-            <h2 className="font-serif text-lg font-bold text-[#FAF9F7] flex items-center gap-2 pb-2 border-b border-[#222222]">
-              <Share2 size={18} className="text-[#C4A882]" />
+          <div className="p-6 rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)] space-y-4 shadow-sm">
+            <h2 className="font-serif text-lg font-bold text-[var(--text-primary)] flex items-center gap-2 pb-2 border-b border-[var(--admin-border-subtle)]">
+              <Share2 size={18} className="text-[var(--accent-text)]" />
               Social Media Channels
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                   Instagram
                 </label>
                 <input
@@ -424,12 +424,12 @@ export default function AdminSettings() {
                   placeholder="https://instagram.com/yourhandle"
                   value={formData.instagram}
                   onChange={(e) => setFormData({ ...formData, instagram: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                  className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                   Facebook
                 </label>
                 <input
@@ -437,12 +437,12 @@ export default function AdminSettings() {
                   placeholder="https://facebook.com/yourpage"
                   value={formData.facebook}
                   onChange={(e) => setFormData({ ...formData, facebook: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                  className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                   Pinterest
                 </label>
                 <input
@@ -450,12 +450,12 @@ export default function AdminSettings() {
                   placeholder="https://pinterest.com/yourhandle"
                   value={formData.pinterest}
                   onChange={(e) => setFormData({ ...formData, pinterest: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                  className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1.5">
                   Twitter / X
                 </label>
                 <input
@@ -463,19 +463,19 @@ export default function AdminSettings() {
                   placeholder="https://twitter.com/yourhandle"
                   value={formData.twitter}
                   onChange={(e) => setFormData({ ...formData, twitter: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+                  className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
                 />
               </div>
             </div>
           </div>
 
           {/* Section 5: Private Administrative Notes */}
-          <div className="p-6 rounded-xl bg-[#141414] border border-[#C4A882]/15 space-y-3">
-            <h2 className="font-serif text-lg font-bold text-[#FAF9F7] flex items-center gap-2 pb-2 border-b border-[#222222]">
-              <Shield size={18} className="text-[#C4A882]" />
+          <div className="p-6 rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)] space-y-3 shadow-sm">
+            <h2 className="font-serif text-lg font-bold text-[var(--text-primary)] flex items-center gap-2 pb-2 border-b border-[var(--admin-border-subtle)]">
+              <Shield size={18} className="text-[var(--accent-text)]" />
               Internal Administrative Studio Notes (Never Disclosed Publicly)
             </h2>
-            <p className="text-xs text-[#888888]">
+            <p className="text-xs text-[var(--text-subtle)]">
               Private notes, flight travel policies, gear serial numbers, manager contacts, or studio agreements.
             </p>
             <textarea
@@ -483,7 +483,7 @@ export default function AdminSettings() {
               placeholder="e.g. Travel radius 100 miles. Equipment: Canon R5 + 50mm f/1.2L…"
               value={formData.privateNotes}
               onChange={(e) => setFormData({ ...formData, privateNotes: e.target.value })}
-              className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#333333] focus:border-[#C4A882] rounded-lg text-xs text-[#FAF9F7] outline-none"
+              className="w-full px-3 py-2 bg-[var(--admin-input)] border border-[var(--border-input)] focus:border-[#C4A882] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none"
             />
           </div>
 

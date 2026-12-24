@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { getAdminStats } from "../../services/api";
+import ThemeToggle from "../ui/ThemeToggle";
 
 const NAV_ITEMS = [
   { name: "Dashboard",   path: "/admin/dashboard",  icon: LayoutDashboard },
@@ -80,31 +81,31 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-[#FAF9F7] font-sans flex flex-col md:flex-row antialiased selection:bg-[#C4A882]/30 selection:text-[#FAF9F7]">
+    <div className="min-h-screen bg-[var(--admin-bg)] text-[var(--text-primary)] font-sans flex flex-col md:flex-row antialiased selection:bg-[#C4A882]/30 selection:text-[var(--text-primary)] transition-colors duration-200">
       {/* ── Sidebar Desktop & Mobile ────────────────────────────────────── */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#111111]/95 backdrop-blur-xl border-r border-[#C4A882]/15 flex flex-col transition-transform duration-300 ease-in-out md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[var(--admin-sidebar)] backdrop-blur-xl border-r border-[var(--admin-border)] flex flex-col transition-transform duration-300 ease-in-out md:translate-x-0 ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Brand Header */}
-        <div className="h-18 px-6 flex items-center justify-between border-b border-[#C4A882]/15">
+        <div className="h-18 px-6 flex items-center justify-between border-b border-[var(--admin-border)]">
           <Link to="/admin/dashboard" className="flex items-center gap-3 group">
-            <div className="w-9 h-9 rounded-full bg-[#C4A882]/15 border border-[#C4A882]/30 flex items-center justify-center text-[#C4A882] group-hover:scale-105 transition-transform">
+            <div className="w-9 h-9 rounded-full bg-[#C4A882]/15 border border-[#C4A882]/30 flex items-center justify-center text-[var(--accent-text)] group-hover:scale-105 transition-transform">
               <Camera size={18} />
             </div>
             <div>
-              <span className="font-serif text-lg font-bold tracking-wide text-[#FAF9F7] group-hover:text-[#C4A882] transition-colors block leading-tight">
+              <span className="font-serif text-lg font-bold tracking-wide text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors block leading-tight">
                 EmoHarmony
               </span>
-              <span className="text-[10px] tracking-widest uppercase text-[#C4A882] font-semibold block">
+              <span className="text-[10px] tracking-widest uppercase text-[var(--accent-text)] font-semibold block">
                 Photographer Admin
               </span>
             </div>
           </Link>
           <button
             onClick={() => setMobileMenuOpen(false)}
-            className="md:hidden text-[#999999] hover:text-[#FAF9F7] p-1"
+            className="md:hidden text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1"
             aria-label="Close menu"
           >
             <X size={20} />
@@ -122,8 +123,8 @@ export default function AdminLayout() {
                 className={({ isActive }) =>
                   `flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all ${
                     isActive
-                      ? "bg-[#C4A882]/15 text-[#C4A882] font-semibold border-l-2 border-[#C4A882]"
-                      : "text-[#999999] hover:text-[#FAF9F7] hover:bg-[#FFFFFF]/5"
+                      ? "bg-[#C4A882]/15 text-[var(--accent-text)] font-semibold border-l-2 border-[#C4A882]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--admin-hover)]"
                   }`
                 }
               >
@@ -142,28 +143,28 @@ export default function AdminLayout() {
         </nav>
 
         {/* Sidebar Footer Controls */}
-        <div className="p-4 border-t border-[#C4A882]/15 space-y-3 bg-[#0D0D0D]">
+        <div className="p-4 border-t border-[var(--admin-border)] space-y-3 bg-[var(--admin-surface-footer)]">
           {/* Live site link */}
           <a
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between px-3 py-2 text-xs font-medium text-[#999999] hover:text-[#C4A882] hover:bg-[#FFFFFF]/5 rounded-md transition-colors"
+            className="flex items-center justify-between px-3 py-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent-text)] hover:bg-[var(--admin-hover)] rounded-md transition-colors"
           >
             <span className="flex items-center gap-2">
               <ExternalLink size={14} />
               View Public Website
             </span>
-            <span className="text-[10px] uppercase tracking-wider text-[#666666]">Live</span>
+            <span className="text-[10px] uppercase tracking-wider text-[var(--text-faint)]">Live</span>
           </a>
 
           {/* User info & Logout */}
-          <div className="pt-2 border-t border-[#222222] flex items-center justify-between">
+          <div className="pt-2 border-t border-[var(--admin-border-subtle)] flex items-center justify-between">
             <div className="min-w-0 pr-2">
-              <p className="text-xs font-medium text-[#FAF9F7] truncate">
+              <p className="text-xs font-medium text-[var(--text-primary)] truncate">
                 {photographer?.name || "Photographer"}
               </p>
-              <p className="text-[10px] text-[#666666] truncate">
+              <p className="text-[10px] text-[var(--text-faint)] truncate">
                 {photographer?.email || ""}
               </p>
             </div>
@@ -171,7 +172,7 @@ export default function AdminLayout() {
               id="admin-sidebar-logout-btn"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="p-1.5 text-[#f87171] hover:bg-[#f87171]/10 rounded-md transition-colors shrink-0"
+              className="p-1.5 text-red-600 dark:text-[#f87171] hover:bg-red-500/10 rounded-md transition-colors shrink-0"
               title="Sign Out"
             >
               <LogOut size={16} />
@@ -184,45 +185,47 @@ export default function AdminLayout() {
       {mobileMenuOpen && (
         <div
           onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 md:hidden"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-30 md:hidden"
         />
       )}
 
       {/* ── Main Content Area ────────────────────────────────────────────── */}
       <div className="flex-1 md:pl-64 flex flex-col min-h-screen">
         {/* Top Navbar */}
-        <header className="sticky top-0 z-20 h-16 bg-[#0A0A0A]/90 backdrop-blur-md border-b border-[#C4A882]/15 px-4 sm:px-8 flex items-center justify-between">
+        <header className="sticky top-0 z-20 h-16 bg-[var(--admin-bg)]/90 backdrop-blur-md border-b border-[var(--admin-border)] px-4 sm:px-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden text-[#999999] hover:text-[#FAF9F7] p-1.5 rounded-md hover:bg-[#FFFFFF]/5"
+              className="md:hidden text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1.5 rounded-md hover:bg-[var(--admin-hover)]"
               aria-label="Open sidebar"
             >
               <Menu size={20} />
             </button>
             <div className="hidden sm:block">
-              <h2 className="text-xs uppercase tracking-widest text-[#C4A882] font-semibold">
+              <h2 className="text-xs uppercase tracking-widest text-[var(--accent-text)] font-semibold">
                 Studio Management Portal
               </h2>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <ThemeToggle className="sm:hidden" />
+            <ThemeToggle showLabels className="hidden sm:inline-flex" />
             <a
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#999999] hover:text-[#C4A882] transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--accent-text)] transition-colors"
             >
               <ExternalLink size={13} />
               Live Site
             </a>
-            <div className="h-4 w-px bg-[#333333] hidden sm:block" />
+            <div className="h-4 w-px bg-[var(--admin-border-subtle)] hidden sm:block" />
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-[#C4A882]/20 border border-[#C4A882]/40 flex items-center justify-center text-xs font-serif font-bold text-[#C4A882]">
+              <div className="w-8 h-8 rounded-full bg-[#C4A882]/20 border border-[#C4A882]/40 flex items-center justify-center text-xs font-serif font-bold text-[var(--accent-text)]">
                 {photographer?.name ? photographer.name.charAt(0) : "P"}
               </div>
-              <span className="text-xs font-medium text-[#FAF9F7] hidden sm:inline">
+              <span className="text-xs font-medium text-[var(--text-primary)] hidden sm:inline">
                 {photographer?.name || "Photographer"}
               </span>
             </div>

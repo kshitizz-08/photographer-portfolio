@@ -6,7 +6,6 @@ import {
   RotateCcw,
   Images,
   ExternalLink,
-  Info,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
@@ -197,12 +196,25 @@ export default function ImageInputPreview({
   return (
     <div className="space-y-2">
       {label && (
-        <label
-          htmlFor={id}
-          className="block text-xs font-semibold uppercase tracking-wider text-[#C4A882]"
-        >
-          {label}
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label
+            htmlFor={id}
+            className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]"
+          >
+            {label}
+          </label>
+          {savedValue && savedValue.trim() !== trimmedValue && (
+            <button
+              type="button"
+              onClick={handleRevert}
+              className="inline-flex items-center gap-1 text-[10px] text-[var(--text-subtle)] hover:text-[var(--accent-text)] transition-colors"
+              title="Revert to saved image URL"
+            >
+              <RotateCcw size={10} />
+              Revert
+            </button>
+          )}
+        </div>
       )}
 
       {/* URL Input */}
@@ -214,29 +226,29 @@ export default function ImageInputPreview({
           placeholder={placeholder}
           value={displayInputValue}
           onChange={handleInputChange}
-          className={`w-full px-3 py-2 bg-[#1a1a1a] border rounded-lg text-xs text-[#FAF9F7] outline-none transition-colors ${
+          className={`w-full px-3 py-2 bg-[var(--admin-input)] border rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none transition-colors ${
             validationError || loadStatus === "error"
               ? "border-red-500/60 focus:border-red-400"
               : isLightroom
               ? "border-orange-500/50 focus:border-orange-400"
-              : "border-[#333333] focus:border-[#C4A882]"
+              : "border-[var(--border-input)] focus:border-[#C4A882]"
           }`}
         />
       </div>
 
       {/* Helper text */}
-      <p className="text-[11px] text-[#777777]">
+      <p className="text-[11px] text-[var(--text-subtle)]">
         Supports direct links (.jpg, .png, .webp), Google Drive, Dropbox, Imgur,{" "}
-        <span className="text-orange-400/90 font-medium">
+        <span className="text-orange-600 dark:text-orange-400/90 font-medium">
           and Adobe Lightroom shared galleries (adobe.ly/…).
         </span>
       </p>
 
       {/* ── LIGHTROOM GALLERY MODE ─────────────────────────────────────────── */}
       {isLightroom && (
-        <div className="rounded-lg bg-[#141414] border border-orange-900/40 p-3 space-y-3">
+        <div className="rounded-lg bg-[var(--admin-surface-nested)] border border-orange-300 dark:border-orange-900/40 p-3 space-y-3">
           {/* Header */}
-          <div className="flex items-center gap-2 text-orange-400">
+          <div className="flex items-center gap-2 text-orange-600 dark:text-orange-400">
             <Images size={15} />
             <span className="text-xs font-semibold">Adobe Lightroom Gallery</span>
             {lrResult?.shareUrl && (
@@ -244,7 +256,7 @@ export default function ImageInputPreview({
                 href={lrResult.shareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-auto text-[10px] text-orange-400/70 hover:text-orange-300 flex items-center gap-1 transition-colors"
+                className="ml-auto text-[10px] text-orange-600/80 dark:text-orange-400/70 hover:text-orange-500 dark:hover:text-orange-300 flex items-center gap-1 transition-colors"
               >
                 Open in browser <ExternalLink size={10} />
               </a>
@@ -253,7 +265,7 @@ export default function ImageInputPreview({
 
           {/* Resolving state */}
           {lrState === "resolving" && (
-            <div className="flex items-center gap-2 text-[11px] text-[#C4A882]">
+            <div className="flex items-center gap-2 text-[11px] text-[var(--accent-text)]">
               <Loader2 size={13} className="animate-spin shrink-0" />
               Connecting to Adobe and loading gallery photos…
             </div>
@@ -261,13 +273,13 @@ export default function ImageInputPreview({
 
           {/* Error state */}
           {lrState === "error" && lrError && (
-            <div className="text-[11px] text-red-300 bg-red-950/30 border border-red-900/40 rounded p-2.5 space-y-1.5">
+            <div className="text-[11px] text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/40 rounded p-2.5 space-y-1.5">
               <div className="flex items-center gap-1.5 font-medium">
                 <AlertTriangle size={13} />
                 Gallery could not be loaded
               </div>
               <p>{lrError}</p>
-              <div className="text-[10px] text-red-400/70 space-y-0.5">
+              <div className="text-[10px] text-red-600/80 dark:text-red-400/70 space-y-0.5">
                 <p>• Make sure the gallery is set to <strong>"Anyone with the link can view"</strong> in Lightroom.</p>
                 <p>• The link must not be expired or deleted.</p>
                 <p>• Paste a fresh share link from Lightroom Web or mobile.</p>
@@ -278,7 +290,7 @@ export default function ImageInputPreview({
                   lastLrUrl.current = null;
                   resolveLightroom(activeLrUrl);
                 }}
-                className="text-[10px] text-red-300 hover:text-red-200 underline mt-1"
+                className="text-[10px] text-red-700 dark:text-red-300 hover:underline mt-1"
               >
                 Retry
               </button>
@@ -289,11 +301,11 @@ export default function ImageInputPreview({
           {lrState === "resolved" && lrPhotos.length > 0 && (
             <div className="space-y-2">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-emerald-400 font-medium flex items-center gap-1.5">
+                <span className="text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1.5">
                   <CheckCircle2 size={12} />
                   {lrPhotos.length} photo{lrPhotos.length !== 1 ? "s" : ""} found
                 </span>
-                <span className="text-[#888888]">
+                <span className="text-[var(--text-subtle)]">
                   {lrPhotos.length > 1
                     ? "Click any photo to select it"
                     : "Photo auto-selected"}
@@ -309,8 +321,8 @@ export default function ImageInputPreview({
                     onClick={() => handleSelectLrPhoto(photo)}
                     className={`relative aspect-square rounded overflow-hidden border-2 transition-all group ${
                       lrSelected === photo.index
-                        ? "border-emerald-400 ring-2 ring-emerald-500/40"
-                        : "border-[#333333] hover:border-orange-500/50"
+                        ? "border-emerald-500 dark:border-emerald-400 ring-2 ring-emerald-500/40"
+                        : "border-[var(--border-input)] hover:border-orange-500/50"
                     }`}
                     title={`Photo ${photo.index + 1}`}
                   >
@@ -324,7 +336,7 @@ export default function ImageInputPreview({
                         e.target.nextSibling?.classList.remove("hidden");
                       }}
                     />
-                    <div className="hidden absolute inset-0 bg-[#1a1a1a] flex items-center justify-center">
+                    <div className="hidden absolute inset-0 bg-[var(--bg-card)] flex items-center justify-center">
                       <AlertTriangle size={14} className="text-red-400/60" />
                     </div>
 
@@ -335,7 +347,7 @@ export default function ImageInputPreview({
                       </div>
                     )}
                     {/* Photo index badge */}
-                    <div className="absolute bottom-0 left-0 right-0 text-center text-[9px] text-white/80 bg-black/50 py-0.5">
+                    <div className="absolute bottom-0 left-0 right-0 text-center text-[9px] text-white/90 bg-black/55 py-0.5">
                       #{photo.index + 1}
                     </div>
                   </button>
@@ -347,7 +359,7 @@ export default function ImageInputPreview({
                 <button
                   type="button"
                   onClick={() => setLrExpanded(!lrExpanded)}
-                  className="w-full text-[11px] text-orange-400/70 hover:text-orange-300 flex items-center justify-center gap-1 py-1 transition-colors"
+                  className="w-full text-[11px] text-orange-600 dark:text-orange-400/70 hover:text-orange-500 dark:hover:text-orange-300 flex items-center justify-center gap-1 py-1 transition-colors"
                 >
                   {lrExpanded ? (
                     <><ChevronUp size={12} /> Show less</>
@@ -358,9 +370,9 @@ export default function ImageInputPreview({
               )}
 
               {/* Selection confirmation */}
-              <div className="text-[11px] text-emerald-400/90 bg-emerald-950/25 border border-emerald-900/40 rounded p-2 flex items-center justify-between gap-2">
+              <div className="text-[11px] text-emerald-700 dark:text-emerald-400/90 bg-emerald-50 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-900/40 rounded p-2 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <CheckCircle2 size={13} className="shrink-0 text-emerald-400" />
+                  <CheckCircle2 size={13} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <span>
                     Photo {lrSelected !== null ? lrSelected + 1 : 1} selected for this card.
                   </span>
@@ -382,11 +394,11 @@ export default function ImageInputPreview({
 
       {/* ── STANDARD URL PREVIEW (non-Lightroom) ──────────────────────────── */}
       {!isLightroom && trimmedValue ? (
-        <div className="rounded-lg bg-[#141414] border border-[#2a2a2a] p-2.5 flex flex-col gap-2">
+        <div className="rounded-lg bg-[var(--admin-surface-nested)] border border-[var(--admin-border-subtle)] p-2.5 flex flex-col gap-2">
           <div className="flex items-center gap-3">
-            <div className="relative w-16 h-16 rounded overflow-hidden bg-black shrink-0 border border-[#333333] flex items-center justify-center">
+            <div className="relative w-16 h-16 rounded overflow-hidden bg-[var(--bg-card)] shrink-0 border border-[var(--border-input)] flex items-center justify-center">
               {loadStatus === "loading" && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-10">
+                <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-10">
                   <Loader2 size={18} className="animate-spin text-[#C4A882]" />
                 </div>
               )}
@@ -405,7 +417,7 @@ export default function ImageInputPreview({
               ) : null}
 
               {loadStatus === "error" && (
-                <div className="w-full h-full flex items-center justify-center bg-red-950/20 text-red-400">
+                <div className="w-full h-full flex items-center justify-center bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400">
                   <AlertTriangle size={20} />
                 </div>
               )}
@@ -413,23 +425,23 @@ export default function ImageInputPreview({
 
             <div className="text-[11px] min-w-0 flex-1">
               {loadStatus === "loading" && (
-                <span className="text-[#C4A882] font-medium flex items-center gap-1.5">
+                <span className="text-[var(--accent-text)] font-medium flex items-center gap-1.5">
                   <Loader2 size={12} className="animate-spin" /> Loading preview...
                 </span>
               )}
               {loadStatus === "loaded" && (
-                <span className="text-emerald-400 font-medium flex items-center gap-1.5">
+                <span className="text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5">
                   <CheckCircle2 size={13} />
                   {isGoogleDrive ? "Google Drive image linked" : isDropbox ? "Dropbox image linked" : "Direct image linked"}
                 </span>
               )}
               {loadStatus === "error" && (
-                <span className="text-red-400 font-medium flex items-center gap-1.5">
+                <span className="text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5">
                   <AlertTriangle size={13} />
                   {validationError ? "Invalid URL format" : "Unable to display image"}
                 </span>
               )}
-              <p className="truncate text-[#666666] mt-0.5" title={trimmedValue}>
+              <p className="truncate text-[var(--text-faint)] mt-0.5" title={trimmedValue}>
                 {trimmedValue}
               </p>
             </div>

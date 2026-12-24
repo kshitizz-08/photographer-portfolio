@@ -6,27 +6,43 @@ import { resolveImageUrl, getResponsiveSrcSet } from "../../utils/imageUrl";
  * Lightbox — full-screen photo viewer.
  *
  * Props:
- *   photos  – array of { id, src, alt, category, location?, year? }
+ *   photos  – array of { id/_id, src/imageUrl, alt/altText, category?, location?, year? }
  *   initial – starting index (number)
  *   onClose – callback to unmount the lightbox
  */
-export default function Lightbox({ photos, initial = 0, onClose }) {
-  const [index,   setIndex]   = useState(initial);
-  const [loaded,  setLoaded]  = useState(false);
+export default function Lightbox({ photos = [], initial = 0, onClose }) {
+  const total = Array.isArray(photos) ? photos.length : 0;
+  const safeInitial = total > 0 ? Math.min(Math.max(0, initial), total - 1) : 0;
+
+  const [index,    setIndex]    = useState(safeInitial);
+  const [loaded,   setLoaded]   = useState(false);
   const [hasError, setHasError] = useState(false);
   const closeRef = useRef(null);
 
-  const photo = photos[index];
-  const total = photos.length;
+  useEffect(() => {
+    if (total > 0) {
+      setIndex(Math.min(Math.max(0, initial), total - 1));
+    }
+  }, [initial, total]);
 
-  const prev = useCallback(
-    () => { setLoaded(false); setHasError(false); setIndex((i) => (i - 1 + total) % total); },
-    [total]
-  );
-  const next = useCallback(
-    () => { setLoaded(false); setHasError(false); setIndex((i) => (i + 1) % total); },
-    [total]
-  );
+  const photo = total > 0 ? photos[Math.min(index, total - 1)] : null;
+  const photoSrc = photo?.src || photo?.imageUrl || "";
+  const photoAlt = photo?.alt || photo?.altText || photo?.title || "Photograph";
+  const photoKey = photo?.id || photo?._id || photoSrc || index;
+
+  const prev = useCallback(() => {
+    if (total <= 1) return;
+    setLoaded(false);
+    setHasError(false);
+    setIndex((i) => (i - 1 + total) % total);
+  }, [total]);
+
+  const next = useCallback(() => {
+    if (total <= 1) return;
+    setLoaded(false);
+    setHasError(false);
+    setIndex((i) => (i + 1) % total);
+  }, [total]);
 
   // ── Keyboard navigation + Escape ──────────────────────────────────────────
   useEffect(() => {
@@ -43,28 +59,31 @@ export default function Lightbox({ photos, initial = 0, onClose }) {
   useEffect(() => {
     const original = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    // Focus the close button for screen-reader accessibility
     closeRef.current?.focus();
     return () => { document.body.style.overflow = original; };
   }, []);
 
-  // Reset loaded state when photo changes & preload adjacent images
+  // Reset loaded/error state when photo changes & preload adjacent images
   useEffect(() => {
     setLoaded(false);
-    // Preload next and previous images in background for instant navigation
+    setHasError(false);
     if (total > 1) {
       const nextIdx = (index + 1) % total;
       const prevIdx = (index - 1 + total) % total;
-      if (photos[nextIdx]?.src) {
+      const nextSrc = photos[nextIdx]?.src || photos[nextIdx]?.imageUrl;
+      const prevSrc = photos[prevIdx]?.src || photos[prevIdx]?.imageUrl;
+      if (nextSrc) {
         const nextImg = new Image();
-        nextImg.src = resolveImageUrl(photos[nextIdx].src, { width: 1920, quality: 85 });
+        nextImg.src = resolveImageUrl(nextSrc, { width: 1920, quality: 85 });
       }
-      if (photos[prevIdx]?.src) {
+      if (prevSrc) {
         const prevImg = new Image();
-        prevImg.src = resolveImageUrl(photos[prevIdx].src, { width: 1920, quality: 85 });
+        prevImg.src = resolveImageUrl(prevSrc, { width: 1920, quality: 85 });
       }
     }
   }, [index, photos, total]);
+
+  if (!photo) return null;
 
   // ── Backdrop click closes ─────────────────────────────────────────────────
   const handleBackdrop = (e) => {
@@ -75,7 +94,7 @@ export default function Lightbox({ photos, initial = 0, onClose }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`Photo viewer: ${photo.alt}`}
+      aria-label={`Photo viewer: ${photoAlt}`}
       className="fixed inset-0 z-[100] bg-black/96 flex items-center justify-center"
       onClick={handleBackdrop}
     >
@@ -87,9 +106,11 @@ export default function Lightbox({ photos, initial = 0, onClose }) {
         </span>
 
         {/* Category pill */}
-        <span className="hidden sm:block font-sans text-[10px] tracking-[0.2em] uppercase text-white/30 border border-white/15 px-3 py-1">
-          {photo.category}
-        </span>
+        {photo.category && (
+          <span className="hidden sm:block font-sans text-[10px] tracking-[0.2em] uppercase text-white/30 border border-white/15 px-3 py-1">
+            {photo.category}
+          </span>
+        )}
 
         {/* Close button */}
         <button
@@ -132,11 +153,11 @@ export default function Lightbox({ photos, initial = 0, onClose }) {
           </div>
         ) : (
           <img
-            key={photo.id}
-            src={resolveImageUrl(photo.src, { width: 1920, quality: 85 })}
-            srcSet={getResponsiveSrcSet(photo.src, [800, 1200, 1920, 2560], { quality: 85 }) || undefined}
+            key={photoKey}
+            src={resolveImageUrl(photoSrc, { width: 1920, quality: 85 })}
+            srcSet={getResponsiveSrcSet(photoSrc, [800, 1200, 1920, 2560], { quality: 85 }) || undefined}
             sizes="90vw"
-            alt={photo.alt}
+            alt={photoAlt}
             referrerPolicy="no-referrer"
             decoding="async"
             onLoad={() => setLoaded(true)}
@@ -166,7 +187,7 @@ export default function Lightbox({ photos, initial = 0, onClose }) {
       {/* ── Bottom caption ── */}
       <div className="absolute bottom-0 left-0 right-0 px-5 py-5 z-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-1">
         <p className="font-sans text-sm text-white/60 max-w-lg leading-snug">
-          {photo.alt}
+          {photoAlt}
         </p>
         {(photo.location || photo.year) && (
           <p className="flex items-center gap-1.5 font-sans text-xs text-white/30 shrink-0">

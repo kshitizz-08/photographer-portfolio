@@ -9,6 +9,7 @@ import { useProfile } from "../context/ProfileContext";
 import { formatINRFrom } from "../utils/currency";
 import {
   HERO_IMAGE,
+  PHOTOGRAPHER as FALLBACK_PHOTOGRAPHER,
   PHOTOGRAPHER_PORTRAIT,
   SERVICES as FALLBACK_SERVICES,
   TESTIMONIALS,
@@ -35,12 +36,13 @@ function Hero({ photographer }) {
         />
         {/* Gradient overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+        <div className="hidden dark:block absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/65 to-transparent" />
       </div>
 
       {/* Text */}
       <div className="relative max-w-7xl mx-auto px-6 pb-20 w-full">
         <p className="text-white/60 text-xs tracking-[0.35em] uppercase mb-5">
-          {p.location || "New York, USA & Worldwide"}
+          {p.location || FALLBACK_PHOTOGRAPHER.location}
         </p>
         <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white leading-tight max-w-3xl mb-6">
           {p.heroHeading || p.tagline || "Capturing Moments That Last Forever."}
@@ -84,14 +86,14 @@ function FeaturedWork({ photos, loading, error, onRetry }) {
     <section className="max-w-7xl mx-auto px-6 py-28" aria-labelledby="featured-heading">
       <div className="flex items-end justify-between mb-12 flex-wrap gap-4">
         <div>
-          <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b] mb-3">Selected Work</p>
-          <h2 id="featured-heading" className="font-serif text-4xl md:text-5xl text-[#141414]">
+          <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)] mb-3">Selected Work</p>
+          <h2 id="featured-heading" className="font-serif text-4xl md:text-5xl text-[var(--text-primary)]">
             Featured Photography
           </h2>
         </div>
         <Link
           to="/portfolio"
-          className="flex items-center gap-2 text-sm tracking-widest uppercase text-[#6b6b6b] hover:text-[#141414] transition-colors border-b border-transparent hover:border-[#141414] pb-0.5"
+          className="flex items-center gap-2 text-sm tracking-widest uppercase text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors border-b border-transparent hover:border-[var(--border-strong)] pb-0.5"
         >
           View All <ArrowRight size={14} />
         </Link>
@@ -108,14 +110,14 @@ function FeaturedWork({ photos, loading, error, onRetry }) {
       ) : displayPhotos.length > 0 ? (
         <PhotoGrid photos={displayPhotos} />
       ) : (
-        <div className="py-16 text-center border border-dashed border-[#E0DDD8] my-4 px-6">
-          <p className="font-serif text-xl text-[#141414] mb-2">No Featured Photographs</p>
-          <p className="text-sm text-[#777] max-w-md mx-auto mb-6">
+        <div className="py-16 text-center border border-dashed border-[var(--border-color)] my-4 px-6">
+          <p className="font-serif text-xl text-[var(--text-primary)] mb-2">No Featured Photographs</p>
+          <p className="text-sm text-[var(--text-subtle)] max-w-md mx-auto mb-6">
             No photographs have been marked as featured yet.
           </p>
           <Link
             to="/portfolio"
-            className="text-xs tracking-widest uppercase border-b border-[#141414] pb-1 text-[#141414] hover:text-[#C4A882] transition-colors"
+            className="text-xs tracking-widest uppercase border-b border-[var(--border-strong)] pb-1 text-[var(--text-primary)] hover:text-[#C4A882] transition-colors"
           >
             Explore Full Portfolio
           </Link>
@@ -161,11 +163,11 @@ function Categories() {
   ];
 
   return (
-    <section className="bg-[#F5F3EF] py-28" aria-labelledby="categories-heading">
+    <section className="bg-[var(--bg-secondary)] py-28 transition-colors duration-200" aria-labelledby="categories-heading">
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-14">
-          <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b] mb-3">Specialisations</p>
-          <h2 id="categories-heading" className="font-serif text-4xl md:text-5xl text-[#141414]">
+          <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)] mb-3">Specialisations</p>
+          <h2 id="categories-heading" className="font-serif text-4xl md:text-5xl text-[var(--text-primary)]">
             Photography Categories
           </h2>
         </div>
@@ -175,7 +177,7 @@ function Categories() {
             <Link
               key={item.label}
               to={`/portfolio?category=${item.label}`}
-              className="group relative overflow-hidden aspect-[3/4] bg-[#E0DDD8]"
+              className="group relative overflow-hidden aspect-[3/4] bg-[var(--bg-card)]"
               aria-label={`Browse ${item.label} photography`}
             >
               <SafeImage
@@ -209,7 +211,7 @@ function AboutSnippet({ photographer }) {
     <section className="max-w-7xl mx-auto px-6 py-28" aria-labelledby="about-snippet-heading">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
         {/* Image */}
-        <div className="aspect-[4/5] overflow-hidden bg-[#E0DDD8]">
+        <div className="aspect-[4/5] overflow-hidden bg-[var(--bg-card)]">
           <SafeImage
             src={portrait}
             alt={`${p.name} — photographer`}
@@ -224,24 +226,24 @@ function AboutSnippet({ photographer }) {
 
         {/* Text */}
         <div className="flex flex-col gap-6">
-          <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b]">
+          <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)]">
             {p.sectionLabel || "The Photographer"}
           </p>
-          <h2 id="about-snippet-heading" className="font-serif text-4xl md:text-5xl text-[#141414] leading-snug">
+          <h2 id="about-snippet-heading" className="font-serif text-4xl md:text-5xl text-[var(--text-primary)] leading-snug">
             {p.name}
           </h2>
           <div className="w-12 h-px bg-[#C4A882]" />
-          <p className="text-[#6b6b6b] leading-relaxed text-base">
+          <p className="text-[var(--text-muted)] leading-relaxed text-base">
             {p.bio}
           </p>
           {p.bioExtra && (
-            <p className="text-[#6b6b6b] leading-relaxed text-base">
+            <p className="text-[var(--text-muted)] leading-relaxed text-base">
               {p.bioExtra}
             </p>
           )}
           <Link
             to="/about"
-            className="self-start flex items-center gap-2 text-sm tracking-widest uppercase text-[#141414] border-b border-[#141414] pb-0.5 hover:border-[#C4A882] hover:text-[#C4A882] transition-colors"
+            className="self-start flex items-center gap-2 text-sm tracking-widest uppercase text-[var(--text-primary)] border-b border-[var(--border-strong)] pb-0.5 hover:border-[#C4A882] hover:text-[#C4A882] transition-colors"
           >
             Read My Story <ArrowRight size={14} />
           </Link>
@@ -256,7 +258,7 @@ function ServicesPreview({ services }) {
   const items = services && services.length > 0 ? services.slice(0, 4) : FALLBACK_SERVICES;
 
   return (
-    <section className="bg-[#141414] py-28" aria-labelledby="services-preview-heading">
+    <section className="bg-[#141414] dark:bg-[#111111] dark:border-y dark:border-[var(--border-color)] py-28 transition-colors duration-200" aria-labelledby="services-preview-heading">
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex items-end justify-between mb-14 flex-wrap gap-4">
           <div>
@@ -316,22 +318,22 @@ function Testimonials() {
   return (
     <section className="max-w-7xl mx-auto px-6 py-28" aria-labelledby="testimonials-heading">
       <div className="text-center mb-14">
-        <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b] mb-3">Kind Words</p>
-        <h2 id="testimonials-heading" className="font-serif text-4xl md:text-5xl text-[#141414]">
+        <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)] mb-3">Kind Words</p>
+        <h2 id="testimonials-heading" className="font-serif text-4xl md:text-5xl text-[var(--text-primary)]">
           Client Stories
         </h2>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
         {TESTIMONIALS.map((t) => (
-          <blockquote key={t.id} className="flex flex-col gap-5 border-t border-[#E0DDD8] pt-8">
-            <p className="font-serif text-lg text-[#141414] leading-relaxed italic">
+          <blockquote key={t.id} className="flex flex-col gap-5 border-t border-[var(--border-color)] pt-8">
+            <p className="font-serif text-lg text-[var(--text-primary)] leading-relaxed italic">
               &ldquo;{t.quote}&rdquo;
             </p>
             <footer>
               <cite className="not-italic">
-                <span className="block text-sm font-medium text-[#141414]">{t.name}</span>
-                <span className="text-xs text-[#6b6b6b] tracking-wide">{t.role}</span>
+                <span className="block text-sm font-medium text-[var(--text-primary)]">{t.name}</span>
+                <span className="text-xs text-[var(--text-muted)] tracking-wide">{t.role}</span>
               </cite>
             </footer>
           </blockquote>
@@ -344,18 +346,18 @@ function Testimonials() {
 // ── Section: Contact CTA ──────────────────────────────────────────────────────
 function ContactCTA() {
   return (
-    <section className="bg-[#F5F3EF] py-28 px-6 text-center" aria-labelledby="cta-heading">
-      <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b] mb-4">Ready to Begin?</p>
-      <h2 id="cta-heading" className="font-serif text-4xl md:text-5xl text-[#141414] max-w-2xl mx-auto mb-6 leading-snug">
+    <section className="bg-[var(--bg-secondary)] py-28 px-6 text-center transition-colors duration-200" aria-labelledby="cta-heading">
+      <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)] mb-4">Ready to Begin?</p>
+      <h2 id="cta-heading" className="font-serif text-4xl md:text-5xl text-[var(--text-primary)] max-w-2xl mx-auto mb-6 leading-snug">
         Let&rsquo;s create something beautiful together.
       </h2>
-      <p className="text-[#6b6b6b] max-w-md mx-auto mb-10 leading-relaxed">
+      <p className="text-[var(--text-muted)] max-w-md mx-auto mb-10 leading-relaxed">
         Whether you are planning a wedding, need professional portraits, or have a creative project in mind — I would love to hear from you.
       </p>
       <Link
         to="/contact"
         id="home-cta-btn"
-        className="inline-flex items-center gap-2 bg-[#141414] text-[#FAF9F7] text-sm tracking-widest uppercase px-8 py-4 hover:bg-[#3a3a3a] transition-colors duration-200"
+        className="inline-flex items-center gap-2 bg-[var(--text-primary)] text-[var(--bg-primary)] text-sm tracking-widest uppercase px-8 py-4 hover:opacity-85 transition-opacity duration-200"
       >
         Start a Conversation <ArrowRight size={15} />
       </Link>

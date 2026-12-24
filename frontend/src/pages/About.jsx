@@ -40,7 +40,7 @@ export default function About() {
       <section className="max-w-7xl mx-auto px-6 mb-28" aria-labelledby="about-heading">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           {/* Portrait */}
-          <div className="aspect-[3/4] overflow-hidden bg-[#E0DDD8]">
+          <div className="aspect-[3/4] overflow-hidden bg-[var(--bg-card)]">
             <SafeImage
               src={portrait}
               alt={`${p.name} — photographer`}
@@ -56,22 +56,22 @@ export default function About() {
 
           {/* Bio */}
           <div className="flex flex-col gap-6">
-            <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b]">The Photographer</p>
-            <h1 id="about-heading" className="font-serif text-5xl md:text-6xl text-[#141414] leading-tight">
+            <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)]">The Photographer</p>
+            <h1 id="about-heading" className="font-serif text-5xl md:text-6xl text-[var(--text-primary)] leading-tight">
               {p.name}
             </h1>
             <div className="w-12 h-px bg-[#C4A882]" />
-            <p className="text-[#6b6b6b] leading-relaxed">
+            <p className="text-[var(--text-muted)] leading-relaxed">
               {p.bio}
             </p>
             {p.bioExtra && (
-              <p className="text-[#6b6b6b] leading-relaxed">
+              <p className="text-[var(--text-muted)] leading-relaxed">
                 {p.bioExtra}
               </p>
             )}
             <Link
               to="/contact"
-              className="self-start inline-flex items-center gap-2 bg-[#141414] text-[#FAF9F7] text-xs tracking-widest uppercase px-7 py-3.5 hover:bg-[#3a3a3a] transition-colors mt-2"
+              className="self-start inline-flex items-center gap-2 bg-[var(--text-primary)] text-[var(--bg-primary)] text-xs tracking-widest uppercase px-7 py-3.5 hover:opacity-85 transition-opacity mt-2"
             >
               Get in Touch <ArrowRight size={13} />
             </Link>
@@ -80,13 +80,13 @@ export default function About() {
       </section>
 
       {/* ── Stats ── */}
-      <section className="bg-[#F5F3EF] py-20 mb-28" aria-label="Key statistics">
+      <section className="bg-[var(--bg-secondary)] py-20 mb-28 transition-colors duration-200" aria-label="Key statistics">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-10">
             {stats.map((s, idx) => (
               <div key={idx} className="flex flex-col gap-2">
-                <p className="font-serif text-5xl md:text-6xl text-[#141414]">{s.value}</p>
-                <p className="text-xs tracking-widest uppercase text-[#6b6b6b]">{s.label}</p>
+                <p className="font-serif text-5xl md:text-6xl text-[var(--text-primary)]">{s.value}</p>
+                <p className="text-xs tracking-widest uppercase text-[var(--text-muted)]">{s.label}</p>
               </div>
             ))}
           </div>
@@ -96,8 +96,8 @@ export default function About() {
       {/* ── Philosophy ── */}
       <section className="max-w-7xl mx-auto px-6 mb-28" aria-labelledby="philosophy-heading">
         <div className="text-center mb-16">
-          <p className="text-xs tracking-[0.3em] uppercase text-[#6b6b6b] mb-3">Approach</p>
-          <h2 id="philosophy-heading" className="font-serif text-4xl md:text-5xl text-[#141414]">
+          <p className="text-xs tracking-[0.3em] uppercase text-[var(--text-muted)] mb-3">Approach</p>
+          <h2 id="philosophy-heading" className="font-serif text-4xl md:text-5xl text-[var(--text-primary)]">
             My Philosophy
           </h2>
         </div>
@@ -105,12 +105,12 @@ export default function About() {
           {PHILOSOPHY.map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="flex flex-col gap-5 border-t border-[#E0DDD8] pt-8">
-                <div className="w-10 h-10 border border-[#E0DDD8] flex items-center justify-center text-[#C4A882]">
+              <div key={item.title} className="flex flex-col gap-5 border-t border-[var(--border-color)] pt-8">
+                <div className="w-10 h-10 border border-[var(--border-color)] flex items-center justify-center text-[#C4A882]">
                   <Icon size={18} />
                 </div>
-                <h3 className="font-serif text-2xl text-[#141414]">{item.title}</h3>
-                <p className="text-sm text-[#6b6b6b] leading-relaxed">
+                <h3 className="font-serif text-2xl text-[var(--text-primary)]">{item.title}</h3>
+                <p className="text-sm text-[var(--text-muted)] leading-relaxed">
                   {typeof item.body === "function" ? item.body(p.location) : item.body}
                 </p>
               </div>
@@ -122,10 +122,10 @@ export default function About() {
       {/* ── Inspiring Quote ── */}
       <section className="max-w-4xl mx-auto px-6 text-center" aria-label="Photography quote">
         <div className="w-12 h-px bg-[#C4A882] mx-auto mb-10" />
-        <blockquote className="font-serif text-2xl md:text-3xl text-[#141414] italic leading-relaxed mb-6">
+        <blockquote className="font-serif text-2xl md:text-3xl text-[var(--text-primary)] italic leading-relaxed mb-6">
           &ldquo;Photography is a way of feeling, of touching, of loving. What you have caught on film is captured forever... it remembers little things, long after you have forgotten everything.&rdquo;
         </blockquote>
-        <p className="text-xs tracking-widest uppercase text-[#6b6b6b]">
+        <p className="text-xs tracking-widest uppercase text-[var(--text-muted)]">
           Aaron Siskind
         </p>
       </section>

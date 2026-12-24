@@ -23,7 +23,7 @@ export function PhotoGridSkeleton({
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="break-inside-avoid mb-3">
           <div
-            className={`w-full ${aspects[i % aspects.length]} bg-[#EAE7E1] animate-pulse`}
+            className={`w-full ${aspects[i % aspects.length]} bg-[var(--bg-skeleton)] animate-pulse`}
           />
         </div>
       ))}
