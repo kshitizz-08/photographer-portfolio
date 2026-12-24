@@ -7,12 +7,13 @@
  * - GET  /api/admin/me      (returns current authenticated photographer session)
  */
 
+import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import Photographer from "../models/Photographer.js";
 import env from "../config/env.js";
 
 // Cookie options helper
-function getCookieOptions() {
+export function getCookieOptions() {
   const isProduction = env.NODE_ENV === "production";
   return {
     httpOnly: true,                             // prevent client-side JS / XSS access
@@ -57,12 +58,14 @@ export async function adminLogin(req, res) {
       });
     }
 
-    // Generate secure session token
+    // Generate secure per-session token so closing/logging out revokes this session ID
+    const sid = crypto.randomUUID();
     const token = jwt.sign(
       {
         id: photographer._id,
         email: photographer.email,
         role: "admin",
+        sid,
       },
       env.JWT_SECRET,
       { expiresIn: "7d" }
@@ -95,6 +98,26 @@ export async function adminLogin(req, res) {
 // ── POST /api/admin/logout ────────────────────────────────────────────────────
 export async function adminLogout(req, res) {
   try {
+    const sid = req.authTokenPayload?.sid;
+    const exp = req.authTokenPayload?.exp;
+    const photographerId = req.photographer?._id || req.authTokenPayload?.id;
+
+    if (photographerId && sid) {
+      const now = new Date();
+      const expiresAt = exp
+        ? new Date(exp * 1000)
+        : new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+      await Photographer.updateOne(
+        { _id: photographerId },
+        { $pull: { revokedSessionIds: { expiresAt: { $lte: now } } } }
+      );
+      await Photographer.updateOne(
+        { _id: photographerId, "revokedSessionIds.sid": { $ne: sid } },
+        { $push: { revokedSessionIds: { sid, expiresAt } } }
+      );
+    }
+
     res.clearCookie(env.ADMIN_COOKIE_NAME, {
       ...getCookieOptions(),
       maxAge: 0,

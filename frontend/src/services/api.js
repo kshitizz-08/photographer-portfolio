@@ -239,13 +239,48 @@ export async function adminLogin(email, password) {
 /**
  * POST /api/admin/logout
  * Clears the admin session cookie and local token.
+ * Captures the active token before removing it locally so cross-origin logout still authenticates.
  */
 export async function adminLogout() {
+  const token = typeof window !== "undefined"
+    ? sessionStorage.getItem("photographer_admin_token")
+    : null;
+
   if (typeof window !== "undefined") {
     sessionStorage.removeItem("photographer_admin_token");
     localStorage.removeItem("photographer_admin_token");
   }
-  return request("/admin/logout", { method: "POST" });
+
+  return request("/admin/logout", {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+}
+
+/**
+ * Synchronously clears client-side session storage and dispatches a keepalive
+ * logout request so closing/leaving an admin tab invalidates the server session too.
+ */
+export function revokeAdminSessionKeepalive(tokenOverride = null) {
+  if (typeof window === "undefined") return;
+  const token = tokenOverride || sessionStorage.getItem("photographer_admin_token");
+  sessionStorage.removeItem("photographer_admin_token");
+  localStorage.removeItem("photographer_admin_token");
+
+  if (!token) return;
+
+  try {
+    fetch(`${API_BASE_URL}/admin/logout`, {
+      method: "POST",
+      credentials: "include",
+      keepalive: true,
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }).catch(() => {});
+  } catch {
+    // Ignore errors during page teardown
+  }
 }
 
 /**

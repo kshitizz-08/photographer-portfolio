@@ -103,15 +103,28 @@ const PhotographerSchema = new Schema(
       default: "",
       select: false,
     },
+    // Revoked admin JWT session IDs (closed/logged-out tabs cannot reuse restored tokens)
+    revokedSessionIds: {
+      type: [
+        {
+          _id: false,
+          sid: { type: String, required: true },
+          expiresAt: { type: Date, required: true },
+        },
+      ],
+      default: [],
+      select: false,
+    },
   },
   {
     timestamps: true,
     toJSON: {
       virtuals: true,
       transform(doc, ret) {
-        // Enforce strict security: remove password and internal notes
+        // Enforce strict security: remove password, internal notes, and session tracking
         delete ret.password;
         delete ret.privateNotes;
+        delete ret.revokedSessionIds;
         return ret;
       },
     },

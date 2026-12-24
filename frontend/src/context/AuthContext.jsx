@@ -5,8 +5,13 @@
  * Verifies existing sessions on mount via GET /api/admin/me.
  */
 
-import { createContext, useContext, useEffect, useState, useCallback } from "react";
-import { adminLogin as apiLogin, adminLogout as apiLogout, getAdminMe } from "../services/api";
+import { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
+import {
+  adminLogin as apiLogin,
+  adminLogout as apiLogout,
+  getAdminMe,
+  revokeAdminSessionKeepalive,
+} from "../services/api";
 
 const AuthContext = createContext(null);
 
@@ -14,6 +19,11 @@ export function AuthProvider({ children }) {
   const [photographer, setPhotographer]   = useState(null);
   const [authLoading, setAuthLoading]     = useState(true); // initial session check
   const [authError, setAuthError]         = useState(null);
+  const tabIdRef = useRef(
+    typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : Math.random().toString(36).slice(2)
+  );
 
   // ── Check session on mount ────────────────────────────────────────────────
   useEffect(() => {
@@ -36,7 +46,9 @@ export function AuthProvider({ children }) {
     (async () => {
       try {
         const data = await getAdminMe();
-        if (!cancelled) setPhotographer(data.photographer ?? null);
+        if (!cancelled && sessionStorage.getItem("photographer_admin_token") === storedToken) {
+          setPhotographer(data.photographer ?? null);
+        }
       } catch {
         if (typeof window !== "undefined") {
           sessionStorage.removeItem("photographer_admin_token");
@@ -48,6 +60,77 @@ export function AuthProvider({ children }) {
       }
     })();
     return () => { cancelled = true; };
+  }, []);
+
+  // ── Auto-logout when tab closes, navigates away, restores from bfcache, or is duplicated ──
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handlePageHide = () => {
+      const token = sessionStorage.getItem("photographer_admin_token");
+      if (!token) return;
+      revokeAdminSessionKeepalive(token);
+      setPhotographer(null);
+    };
+
+    const handlePageShow = (event) => {
+      if (!event.persisted) return;
+      if (!sessionStorage.getItem("photographer_admin_token")) {
+        setPhotographer(null);
+      }
+    };
+
+    let channel = null;
+    if (typeof BroadcastChannel !== "undefined") {
+      channel = new BroadcastChannel("photographer_admin_tab_session");
+
+      channel.onmessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        const activeToken = sessionStorage.getItem("photographer_admin_token");
+
+        if (
+          msg.type === "CLAIM_CHECK" &&
+          msg.sender !== tabIdRef.current &&
+          activeToken &&
+          msg.token === activeToken
+        ) {
+          channel.postMessage({
+            type: "SESSION_ALREADY_CLAIMED",
+            token: activeToken,
+            target: msg.sender,
+          });
+        }
+
+        if (
+          msg.type === "SESSION_ALREADY_CLAIMED" &&
+          msg.target === tabIdRef.current &&
+          msg.token === activeToken
+        ) {
+          sessionStorage.removeItem("photographer_admin_token");
+          localStorage.removeItem("photographer_admin_token");
+          setPhotographer(null);
+        }
+      };
+
+      const initialToken = sessionStorage.getItem("photographer_admin_token");
+      if (initialToken) {
+        channel.postMessage({
+          type: "CLAIM_CHECK",
+          token: initialToken,
+          sender: tabIdRef.current,
+        });
+      }
+    }
+
+    window.addEventListener("pagehide", handlePageHide);
+    window.addEventListener("pageshow", handlePageShow);
+
+    return () => {
+      window.removeEventListener("pagehide", handlePageHide);
+      window.removeEventListener("pageshow", handlePageShow);
+      if (channel) channel.close();
+    };
   }, []);
 
 
