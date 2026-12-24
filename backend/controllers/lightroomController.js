@@ -25,7 +25,7 @@ const PREFERRED_RENDITION_SIZES = [
   "/rels/rendition_type/thumbnail2x",
 ];
 
-const OUTBOUND_TIMEOUT_MS = 15000;
+const OUTBOUND_TIMEOUT_MS = 8000;
 const MAX_LIGHTROOM_PHOTOS = 50;
 
 const ADOBE_API_HEADERS = {
@@ -524,9 +524,11 @@ export async function resolveLightroomGallery(req, res, next) {
     console.log(`\n[Lightroom] Resolve request: "${rawUrl}"`);
 
     const result = await resolveLightroomInternal(rawUrl);
+    if (res.headersSent) return;
     return res.status(200).json(result);
   } catch (err) {
     console.error(`[Lightroom Error]:`, err.message);
+    if (res.headersSent) return;
     if (err.status) {
       return res.status(err.status).json({
         success: false,

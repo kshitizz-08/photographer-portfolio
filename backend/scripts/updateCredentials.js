@@ -12,8 +12,12 @@ async function updateCredentials() {
   await mongoose.connect(uri);
   console.log("Connected to MongoDB.");
 
-  const email = process.env.ADMIN_EMAIL || "jalindarpalephotography@gmail.com";
-  const password = process.env.ADMIN_PASSWORD || "Jalu@9900";
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password) {
+    console.error("ADMIN_EMAIL and ADMIN_PASSWORD must be set in backend/.env.");
+    process.exit(1);
+  }
 
   // Find existing photographer
   let photographer = await Photographer.findOne();

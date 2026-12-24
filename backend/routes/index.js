@@ -36,8 +36,10 @@ const router = Router();
 router.use("/health", healthRoutes);
 router.route("/ping").get(getPing).head(getPing);
 
-// Enforce request timeout across data routes (15 seconds)
-router.use(requestTimeout(15000));
+// Enforce request timeout across data routes (15s default; Lightroom resolver has its own 25s timeout)
+router.use(requestTimeout(15000, {
+  skip: (req) => req.path.includes("/lightroom/resolve") || req.originalUrl.includes("/lightroom/resolve"),
+}));
 
 // Data-dependent public routes
 router.use("/portfolio",    checkDb, photoRoutes);

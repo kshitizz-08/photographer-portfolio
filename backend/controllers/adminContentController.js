@@ -17,6 +17,11 @@ import Inquiry from "../models/Inquiry.js";
 import Photographer from "../models/Photographer.js";
 import { resolveLightroomToDirectUrl } from "./lightroomController.js";
 
+// Helper: escape regex special characters for safe MongoDB $regex search
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 // Helper: safe slug generator
 export function slugify(text) {
   return text
@@ -127,7 +132,11 @@ export async function getAdminPhotos(req, res, next) {
       filter.isPublished = published === "true";
     }
     if (search && search.trim()) {
-      filter.title = { $regex: search.trim(), $options: "i" };
+      const safeRegex = escapeRegex(search.trim());
+      filter.$or = [
+        { title: { $regex: safeRegex, $options: "i" } },
+        { category: { $regex: safeRegex, $options: "i" } },
+      ];
     }
 
     const pageNum = page ? Math.max(1, parseInt(page, 10) || 1) : null;
@@ -230,7 +239,9 @@ export async function createAdminPhoto(req, res, next) {
       isPublished: isPublished !== false,
       aspect: aspect || "portrait",
       location: location ? location.trim() : "",
-      year: year ? Number(year) : new Date().getFullYear(),
+      ...(year !== undefined && year !== "" && year !== null && !isNaN(Number(year))
+        ? { year: Number(year) }
+        : { year: new Date().getFullYear() }),
       sortOrder: orderVal,
     });
 
@@ -264,6 +275,7 @@ export async function updateAdminPhoto(req, res, next) {
     } = req.body;
 
     const updateData = {};
+    const unsetData = {};
     if (title !== undefined) updateData.title = title.trim();
     if (description !== undefined) updateData.description = description.trim();
     if (imageUrl || src) {
@@ -271,15 +283,32 @@ export async function updateAdminPhoto(req, res, next) {
       updateData.imageUrl = await resolveLightroomToDirectUrl(trimmedUrl);
     }
     if (category !== undefined) updateData.category = category;
-    if (altText || alt) updateData.altText = (altText || alt).trim();
+    if (altText !== undefined || alt !== undefined) {
+      const trimmedAlt = (altText ?? alt ?? "").trim();
+      if (trimmedAlt) updateData.altText = trimmedAlt;
+    }
     if (isFeatured !== undefined) updateData.isFeatured = Boolean(isFeatured);
     if (isPublished !== undefined) updateData.isPublished = Boolean(isPublished);
     if (aspect !== undefined) updateData.aspect = aspect;
     if (location !== undefined) updateData.location = location ? location.trim() : "";
-    if (year !== undefined) updateData.year = year ? Number(year) : undefined;
-    if (sortOrder !== undefined) updateData.sortOrder = Number(sortOrder);
+    if (year !== undefined) {
+      if (year === "" || year === null) {
+        unsetData.year = 1;
+      } else {
+        const parsedYear = Number(year);
+        if (!isNaN(parsedYear)) updateData.year = parsedYear;
+      }
+    }
+    if (sortOrder !== undefined && sortOrder !== "" && !isNaN(Number(sortOrder))) {
+      updateData.sortOrder = Number(sortOrder);
+    }
 
-    const updated = await PortfolioImage.findByIdAndUpdate(id, updateData, {
+    const updateQuery = {
+      ...(Object.keys(updateData).length > 0 ? { $set: updateData } : {}),
+      ...(Object.keys(unsetData).length > 0 ? { $unset: unsetData } : {}),
+    };
+
+    const updated = await PortfolioImage.findByIdAndUpdate(id, updateQuery, {
       returnDocument: "after",
       runValidators: true,
     }).lean();
@@ -482,9 +511,11 @@ export async function createAdminGallery(req, res, next) {
       images: Array.isArray(images) ? images : [],
       photos: limitedPhotos,
       location: location ? location.trim() : "",
-      year: year ? Number(year) : new Date().getFullYear(),
+      ...(year !== undefined && year !== "" && year !== null && !isNaN(Number(year))
+        ? { year: Number(year) }
+        : {}),
       isPublished: isPublished !== false,
-      sortOrder: sortOrder !== undefined ? Number(sortOrder) : 0,
+      sortOrder: sortOrder !== undefined && sortOrder !== "" && !isNaN(Number(sortOrder)) ? Number(sortOrder) : 0,
     });
 
     const populated = await Gallery.findById(gallery._id).populate("images").lean();
@@ -518,14 +549,24 @@ export async function updateAdminGallery(req, res, next) {
     } = req.body;
 
     const updateData = {};
+    const unsetData = {};
     if (title !== undefined) updateData.title = title.trim();
     if (subtitle !== undefined) updateData.subtitle = subtitle.trim();
     if (description !== undefined) updateData.description = description.trim();
     if (category !== undefined) updateData.category = category;
     if (location !== undefined) updateData.location = location.trim();
-    if (year !== undefined) updateData.year = Number(year);
+    if (year !== undefined) {
+      if (year === "" || year === null) {
+        unsetData.year = 1;
+      } else {
+        const parsedYear = Number(year);
+        if (!isNaN(parsedYear)) updateData.year = parsedYear;
+      }
+    }
     if (isPublished !== undefined) updateData.isPublished = Boolean(isPublished);
-    if (sortOrder !== undefined) updateData.sortOrder = Number(sortOrder);
+    if (sortOrder !== undefined && sortOrder !== "" && !isNaN(Number(sortOrder))) {
+      updateData.sortOrder = Number(sortOrder);
+    }
     if (images !== undefined) updateData.images = Array.isArray(images) ? images : [];
     if (photos !== undefined) updateData.photos = Array.isArray(photos) ? photos.slice(0, 50) : [];
 
@@ -534,7 +575,7 @@ export async function updateAdminGallery(req, res, next) {
       const finalCoverUrl = await resolveLightroomToDirectUrl(rawCoverUrl);
       updateData.coverImage = {
         imageUrl: finalCoverUrl,
-        altText: (coverImage.altText || coverImage.alt || title || "").trim(),
+        altText: (coverImage.altText || coverImage.alt || title || "Gallery cover").trim(),
         aspect: coverImage.aspect || "portrait",
       };
     }
@@ -543,7 +584,12 @@ export async function updateAdminGallery(req, res, next) {
       updateData.slug = await getUniqueSlug(Gallery, slug, id);
     }
 
-    const updated = await Gallery.findByIdAndUpdate(id, updateData, {
+    const updateQuery = {
+      ...(Object.keys(updateData).length > 0 ? { $set: updateData } : {}),
+      ...(Object.keys(unsetData).length > 0 ? { $unset: unsetData } : {}),
+    };
+
+    const updated = await Gallery.findByIdAndUpdate(id, updateQuery, {
       returnDocument: "after",
       runValidators: true,
     }).populate("images").lean();
@@ -779,7 +825,7 @@ export async function getAdminInquiries(req, res, next) {
     }
 
     if (search && search.trim()) {
-      const q = search.trim();
+      const q = escapeRegex(search.trim());
       filter.$or = [
         { name: { $regex: q, $options: "i" } },
         { email: { $regex: q, $options: "i" } },

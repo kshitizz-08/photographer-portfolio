@@ -13,8 +13,13 @@ import mongoose from "mongoose";
 
 const BASE_URL = process.env.API_BASE_URL || "http://localhost:5000/api";
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "jalindarpalephotography@gmail.com";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "Jalu@9900";
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+
+if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+  console.error("Missing ADMIN_EMAIL or ADMIN_PASSWORD environment variables (set them in backend/.env).");
+  process.exit(1);
+}
 
 let cookie = "";
 let passed = 0;

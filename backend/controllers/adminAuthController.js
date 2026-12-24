@@ -37,14 +37,9 @@ export async function adminLogin(req, res) {
     const inputEmail = email.trim().toLowerCase();
 
     // Fetch photographer with password field specifically selected
-    let photographer = await Photographer.findOne({
+    const photographer = await Photographer.findOne({
       email: inputEmail,
     }).select("+password");
-
-    // Fallback: If not found by exact email, allow photographer admin alias (admin@emoharmony.com / hello@elenavasquez.com)
-    if (!photographer && (inputEmail === "admin@emoharmony.com" || inputEmail === "hello@elenavasquez.com")) {
-      photographer = await Photographer.findOne().select("+password");
-    }
 
     // Generic error to avoid account enumeration
     if (!photographer || !photographer.password) {

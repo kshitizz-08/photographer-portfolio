@@ -58,6 +58,7 @@ import {
 import { requireAuth } from "../middleware/authMiddleware.js";
 import { loginLimiter } from "../middleware/rateLimiter.js";
 import { noCache } from "../middleware/cacheControl.js";
+import { requestTimeout } from "../middleware/timeout.js";
 
 const router = Router();
 
@@ -110,7 +111,7 @@ router.delete("/inquiries/:id", deleteAdminInquiry);
 router.get("/profile", getAdminProfile);
 router.put("/profile", updateAdminProfile);
 
-// 7. Lightroom gallery resolver (admin-only, requires auth)
-router.post("/lightroom/resolve", resolveLightroomGallery);
+// 7. Lightroom gallery resolver (admin-only, requires auth, 25s outbound budget)
+router.post("/lightroom/resolve", requestTimeout(25000), resolveLightroomGallery);
 
 export default router;

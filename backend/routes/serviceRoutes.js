@@ -7,6 +7,7 @@
 import { Router } from "express";
 import { getServices, getServiceBySlug } from "../controllers/serviceController.js";
 import { validateGallerySlug } from "../utils/validators.js";
+import { runValidation } from "../middleware/validate.js";
 import { mediumCache } from "../middleware/cacheControl.js";
 
 const router = Router();
@@ -15,6 +16,6 @@ const router = Router();
 router.get("/", mediumCache, getServices);
 
 // GET /api/services/:slug
-router.get("/:slug", mediumCache, validateGallerySlug, getServiceBySlug);
+router.get("/:slug", mediumCache, validateGallerySlug, runValidation, getServiceBySlug);
 
 export default router;

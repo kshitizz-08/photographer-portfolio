@@ -12,6 +12,7 @@
  */
 
 import Inquiry from "../models/Inquiry.js";
+import Photographer from "../models/Photographer.js";
 
 // ── POST /api/inquiries ───────────────────────────────────────────────────────
 export async function createInquiry(req, res) {
@@ -48,10 +49,13 @@ export async function createInquiry(req, res) {
       // adminNotes is kept default empty and never set by public client
     });
 
+    const studioOwner = await Photographer.findOne().select("name").lean().catch(() => null);
+    const firstName = (studioOwner?.name || "Jalindar").split(" ")[0];
+
     // Return reference ID and friendly confirmation without exposing internal data or admin notes
     return res.status(201).json({
       success: true,
-      message: "Your inquiry has been received. Elena will be in touch within 48 hours.",
+      message: `Your inquiry has been received. ${firstName} will be in touch within 48 hours.`,
       referenceId: inquiry.referenceId,
       inquiry: {
         referenceId: inquiry.referenceId,

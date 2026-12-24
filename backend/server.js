@@ -90,15 +90,7 @@ app.use(morgan(env.NODE_ENV === "production" ? "combined" : "dev"));
 app.route("/health").get(getHealth).head(getHealth);
 app.route("/ping").get(getPing).head(getPing);
 
-// ── 7. General rate limiter (all /api routes) ─────────────────────────────────
-app.use("/api", generalLimiter);
-
-// ── 8. API routes ─────────────────────────────────────────────────────────────
-app.use("/api", apiRouter);
-// Fallback in case frontend sends request without /api prefix
-app.use(apiRouter);
-
-// ── 9. Root ping (non-API) ────────────────────────────────────────────────────
+// ── 7. Root ping (non-API, unthrottled) ───────────────────────────────────────
 app.route("/").get((req, res) => {
   res.set({
     "Cache-Control": "no-cache, no-store, must-revalidate, max-age=0",
@@ -121,6 +113,14 @@ app.route("/").get((req, res) => {
   });
   res.status(200).end();
 });
+
+// ── 8. General rate limiter (applied to both /api and fallback root routes) ──
+app.use(generalLimiter);
+
+// ── 9. API routes ─────────────────────────────────────────────────────────────
+app.use("/api", apiRouter);
+// Fallback in case frontend sends request without /api prefix
+app.use(apiRouter);
 
 // ── 10. 404 handler ───────────────────────────────────────────────────────────
 app.use(notFound);

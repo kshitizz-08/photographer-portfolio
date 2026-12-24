@@ -8,6 +8,7 @@
  */
 
 import dotenv from "dotenv";
+import crypto from "node:crypto";
 import { fileURLToPath } from "url";
 import path from "path";
 
@@ -38,6 +39,18 @@ function parseIntEnv(name, fallback) {
   return parsed;
 }
 
+function resolveJwtSecret() {
+  const configured = process.env.JWT_SECRET?.trim();
+  if (configured) return configured;
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("[config] Missing required environment variable: JWT_SECRET");
+  }
+
+  console.warn("[config] JWT_SECRET is not set — generating an ephemeral development secret.");
+  return crypto.randomBytes(32).toString("hex");
+}
+
 const env = {
   NODE_ENV: optionalEnv("NODE_ENV", "development"),
   PORT:     parseIntEnv("PORT", 5000),
@@ -62,7 +75,7 @@ const env = {
   INQUIRY_RATE_LIMIT_MAX:       parseIntEnv("INQUIRY_RATE_LIMIT_MAX", 10),
 
   // Authentication & session security
-  JWT_SECRET: optionalEnv("JWT_SECRET", "photography-admin-super-secure-token-secret-2026"),
+  JWT_SECRET: resolveJwtSecret(),
   ADMIN_COOKIE_NAME: optionalEnv("ADMIN_COOKIE_NAME", "photographer_admin_session"),
   LOGIN_RATE_LIMIT_WINDOW_MS: parseIntEnv("LOGIN_RATE_LIMIT_WINDOW_MS", 15 * 60 * 1000), // 15 min
   LOGIN_RATE_LIMIT_MAX:       parseIntEnv("LOGIN_RATE_LIMIT_MAX", 5), // 5 attempts per window

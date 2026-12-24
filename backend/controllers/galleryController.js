@@ -38,7 +38,7 @@ export async function getGalleryBySlug(req, res, next) {
       .populate({
         path: "images",
         match: { isPublished: { $ne: false } },
-        select: "imageUrl altText aspect location year title",
+        select: "imageUrl altText aspect category location year title",
       })
       .lean();
 
@@ -49,13 +49,23 @@ export async function getGalleryBySlug(req, res, next) {
       });
     }
 
-    // Combine referenced images and embedded photos for client consumption
+    // Combine embedded photos and referenced PortfolioImage documents with consistent ids & metadata
     const resolvedPhotos = [
-      ...(gallery.photos || []),
+      ...((gallery.photos || []).map((p, idx) => ({
+        ...p,
+        id: p.id || (p._id ? p._id.toString() : `embedded-${idx}`),
+        category: p.category || gallery.category,
+        location: p.location || gallery.location,
+        year: p.year || gallery.year,
+      }))),
       ...((gallery.images || []).map((img) => ({
-        id: img._id,
+        id: img._id ? img._id.toString() : undefined,
+        _id: img._id,
         src: img.imageUrl || img.src,
-        alt: img.altText || img.alt,
+        alt: img.altText || img.alt || img.title,
+        category: img.category || gallery.category,
+        location: img.location || gallery.location,
+        year: img.year || gallery.year,
         aspect: img.aspect || "portrait",
       }))),
     ];

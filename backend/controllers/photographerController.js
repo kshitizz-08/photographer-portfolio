@@ -22,11 +22,11 @@ export async function getPhotographerProfile(req, res, next) {
       return res.json({
         success: true,
         photographer: {
-          name: "Elena Vasquez",
+          name: "Jalindar Pale",
           title: "Fine Art & Editorial Photographer",
           bio: "Specializing in documentary-style weddings, intimate portraits, and timeless editorial photography.",
           heroHeading: "Capturing Moments That Last Forever.",
-          location: "San Francisco, CA & Worldwide",
+          location: "Khadambe, Rahuri, Ahilyanagar. 413704",
           socialLinks: {
             instagram: "https://instagram.com",
             facebook: "https://facebook.com",

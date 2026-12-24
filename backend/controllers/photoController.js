@@ -96,6 +96,7 @@ export async function getFeaturedPhotos(req, res, next) {
 
     const photos = rawPhotos.map((p) => ({
       ...p,
+      id: p._id ? p._id.toString() : undefined,
       src: p.imageUrl || p.src,
       alt: p.altText || p.alt,
       featured: p.isFeatured ?? p.featured,
@@ -125,6 +126,7 @@ export async function getPhotoById(req, res, next) {
 
     const normalized = {
       ...photo,
+      id: photo._id ? photo._id.toString() : undefined,
       src: photo.imageUrl || photo.src,
       alt: photo.altText || photo.alt,
       featured: photo.isFeatured ?? photo.featured,

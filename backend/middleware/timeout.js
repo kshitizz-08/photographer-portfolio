@@ -6,8 +6,12 @@
  * exhausting server resources on free tier hosts like Render.
  */
 
-export function requestTimeout(timeoutMs = 15000) {
+export function requestTimeout(timeoutMs = 15000, { skip } = {}) {
   return (req, res, next) => {
+    if (typeof skip === "function" && skip(req)) {
+      return next();
+    }
+
     const timer = setTimeout(() => {
       if (!res.headersSent) {
         res.status(504).json({

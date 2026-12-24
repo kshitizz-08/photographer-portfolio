@@ -50,8 +50,12 @@ async function seed() {
 
     // ── 1. Seed Photographer ───────────────────────────────────────────────────
     console.log("[Seed] Seeding Photographer profile...");
-    const adminPassword = process.env.ADMIN_PASSWORD || "Jalu@9900";
-    const adminEmail = process.env.ADMIN_EMAIL || "jalindarpalephotography@gmail.com";
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    const adminEmail = process.env.ADMIN_EMAIL;
+    if (!adminEmail || !adminPassword) {
+      console.error("\n[Seed] Error: ADMIN_EMAIL and ADMIN_PASSWORD must be set in backend/.env.\n");
+      process.exit(1);
+    }
     const photographer = await Photographer.create({
       name: process.env.ADMIN_NAME || "Jalindar Pale",
       title: "Fine Art & Editorial Photographer",
@@ -59,16 +63,16 @@ async function seed() {
       // Password will be hashed with bcrypt by the Photographer pre('save') hook
       password: adminPassword,
       privateNotes: "Admin Note: Travel radius is 150 miles without per-diem fees. Contact manager for destination shoot schedule.",
-      bio: "Based in New York, I am a documentary-style photographer with over a decade of experience. I believe great photographs are quiet — they do not shout, they whisper. My work spans weddings, editorial portraits, and landscape photography across three continents.",
-      shortBio: "Documentary-style photographer based in New York, specializing in weddings, portraits, and landscapes.",
+      bio: "Based in Ahilyanagar, I am a documentary-style photographer with over a decade of experience. I believe great photographs are quiet — they do not shout, they whisper. My work spans weddings, editorial portraits, and landscape photography across three continents.",
+      shortBio: "Documentary-style photographer specializing in weddings, portraits, and landscapes.",
       profileImage: {
         imageUrl: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=900&auto=format&fit=crop&q=80",
-        altText: "Elena Vasquez holding a 35mm rangefinder camera in her studio",
+        altText: "Jalindar Pale holding a 35mm rangefinder camera in the studio",
       },
       heroHeading: "Capturing Moments That Last Forever.",
       heroSubheading: "Documentary-style wedding, portrait, and editorial photography driven by natural light and unscripted emotion.",
-      location: "New York, USA & Worldwide",
-      phone: "+1 (212) 555-0198",
+      location: "Khadambe, Rahuri, Ahilyanagar. 413704",
+      phone: "+91 84080 31390",
       socialLinks: {
         instagram: "https://instagram.com",
         facebook: "https://facebook.com",
@@ -76,20 +80,11 @@ async function seed() {
         twitter: "https://twitter.com",
       },
       stats: [
-        { label: "Years Behind Lens", value: "12+" },
+        { label: "Years Behind Lens", value: "10+" },
         { label: "Weddings Documented", value: "180+" },
-        { label: "Countries Visited", value: "24" },
-        { label: "Editorial Publications", value: "35+" },
+        { label: "Sessions Completed", value: "600+" },
+        { label: "Editorial Publications", value: "12+" },
       ],
-    });
-
-    // Also create admin@emoharmony.com so both email logins always work
-    await Photographer.create({
-      name: "EmoHarmony Admin",
-      title: "Fine Art & Editorial Photographer",
-      email: "admin@emoharmony.com",
-      password: adminPassword,
-      privateNotes: "Primary studio administration account.",
     });
 
     // ── 2. Seed Services ───────────────────────────────────────────────────────
@@ -99,7 +94,7 @@ async function seed() {
         name: "Full Wedding Story",
         slug: "wedding-story",
         description: "Complete, immersive documentary coverage of your celebration from quiet morning preparations through the midnight dance floor.",
-        startingPrice: 3800,
+        startingPrice: 290000,
         currency: "INR",
         coverImage: {
           imageUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?w=900&auto=format&fit=crop&q=80",
@@ -110,7 +105,7 @@ async function seed() {
           "Second associate photographer included",
           "500+ curated and hand-color-graded high-resolution photographs",
           "Private online gallery with full print release & instant downloads",
-          "Complimentary 90-minute engagement session in the Hudson Valley",
+          "Complimentary 90-minute engagement session",
         ],
         deliverables: "High-resolution digital gallery + heirloom linen proof box with 50 fine-art prints",
         isPublished: true,
@@ -120,7 +115,7 @@ async function seed() {
         name: "Intimate Pre-Wedding & Elopement",
         slug: "intimate-pre-wedding",
         description: "A slow-paced, cinematic session in natural landscapes or architectural settings, celebrating intimacy without the rush of a ceremony schedule.",
-        startingPrice: 1400,
+        startingPrice: 65000,
         currency: "INR",
         coverImage: {
           imageUrl: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=900&auto=format&fit=crop&q=80",
@@ -131,7 +126,7 @@ async function seed() {
           "Personalized location scouting and timing consultation",
           "Up to two wardrobe changes",
           "90+ hand-edited high-resolution images delivered in 3 weeks",
-          "Travel within 2 hours of New York included",
+          "On-location outdoor coverage included",
         ],
         deliverables: "Curated online gallery + 10 archival 8x10 prints",
         isPublished: true,
@@ -141,7 +136,7 @@ async function seed() {
         name: "Editorial & Fine Art Portraits",
         slug: "editorial-portraiture",
         description: "Artistic, character-driven portraiture for artists, entrepreneurs, authors, and actors seeking photographs that feel authentic and soulful.",
-        startingPrice: 850,
+        startingPrice: 54000,
         currency: "INR",
         coverImage: {
           imageUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900&auto=format&fit=crop&q=80",
@@ -161,7 +156,7 @@ async function seed() {
         name: "Events & Cultural Gatherings",
         slug: "events-gatherings",
         description: "Candid, non-intrusive documentary photography for galas, gallery openings, private dinners, and celebrations.",
-        startingPrice: 1800,
+        startingPrice: 99000,
         currency: "INR",
         coverImage: {
           imageUrl: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&auto=format&fit=crop&q=80",
@@ -418,7 +413,7 @@ async function seed() {
 
     console.log("\n=======================================================");
     console.log("[Seed] Success! Database seeded successfully.");
-    console.log(`- 1 Photographer Profile (Elena Vasquez)`);
+    console.log(`- 1 Photographer Profile (${photographer.name})`);
     console.log(`- ${services.length} Photography Services`);
     console.log(`- ${seededPhotos.length} Portfolio Images`);
     console.log(`- 3 Curated Galleries`);

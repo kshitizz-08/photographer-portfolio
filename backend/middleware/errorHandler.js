@@ -20,6 +20,11 @@ export function errorHandler(err, req, res, next) {
   // Always log the full error server-side
   console.error(`[error] ${req.method} ${req.originalUrl} →`, err);
 
+  // If timeout middleware or an earlier handler already sent headers, delegate to Express default
+  if (res.headersSent) {
+    return next(err);
+  }
+
   let status  = err.status || 500;
   let message = err.message || "An unexpected error occurred.";
   let errors  = undefined;
